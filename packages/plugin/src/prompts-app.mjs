@@ -33,8 +33,11 @@ const cleanup = installPrompts(signal, {
     const abort = () => finish(new Error('Prompt page closed'));
     signal.addEventListener('abort',abort,{once:true});
     timer = setTimeout(() => finish(new Error('No available input in the focused window')),4500);
-    channel.port1.onmessage = ({data}) => finish(data.ok ? null : new Error(data.error));
-    window.top.postMessage({type:'minecodex:insert-prompt',promptId,expiresAt:Date.now()+4000},'*',[channel.port2]);
+    channel.port1.onmessage = ({data}) => {
+      if (data.selecting) {clearTimeout(timer);return;}
+      finish(data.ok || data.cancelled ? null : new Error(data.error));
+    };
+    window.top.postMessage({type:'minecodex:insert-prompt',promptId,supportsPicker:true,expiresAt:Date.now()+4000},'*',[channel.port2]);
   }),
   requestHostAction: async (_,args) => {
     const result = await app.callServerTool({name:args.method && args.method !== 'GET' ? 'minecodex_prompts_write' : 'minecodex_prompts_read',arguments:args});

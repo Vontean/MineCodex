@@ -7,8 +7,8 @@
     "zh-CN": "提示词库"
   },
   "description": {
-    "en": "Save prompts by category and insert them into your message with one click.",
-    "zh-CN": "分类保存常用提示词，需要时一键填入输入框。"
+    "en": "Insert a prompt beside the composer or choose a project and chat on the Prompt page.",
+    "zh-CN": "从输入框旁的书本按钮填入提示词，或在 Prompt 页选择目标项目和会话。"
   },
   "surfaceUrl": "http://127.0.0.1:47832/",
   "healthUrl": "http://127.0.0.1:47832/api/health",

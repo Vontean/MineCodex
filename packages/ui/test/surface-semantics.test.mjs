@@ -14,7 +14,7 @@ function fixture(t) {
   Object.assign(document, {head:new Node(),body:new Node(),createElement:()=>new Node()});
   const window = new EventTarget(), controller = new AbortController();
   const install = vm.runInNewContext(`(${createUIInstallerSource()})`, {
-    document, window, AbortController, clearTimeout, cancelAnimationFrame:()=>{},
+    document, window, innerHeight:800, AbortController, clearTimeout, cancelAnimationFrame:()=>{},
     getComputedStyle:()=>({zoom:"2"}),
   });
   const ui = install(controller.signal,{codex:{},themeTokens:[],themeTokenAliases:{},themeBindings:{}});
@@ -40,10 +40,10 @@ test("composer menu uses body coordinates and zoom independently of outer stacks
   const {ui} = fixture(t), panel = new Node();
   const anchor = {closest:selector=>{
     if (selector !== "[data-composer-body]") return null;
-    return {getBoundingClientRect:()=>({left:100,top:600,width:720})};
+    return {getBoundingClientRect:()=>({left:100,top:600,bottom:720,width:720})};
   }};
   ui.composerMenu(panel,anchor);
-  assert.deepEqual(panel.style,{left:"50px",top:"298px",transform:"translateY(-100%)",width:"360px",maxHeight:"292px"});
+  assert.deepEqual(panel.style,{left:"50px",top:"298px",transform:"translateY(-100%)",width:"360px",maxHeight:"290px"});
 });
 test("floating panel adds material without taking over native geometry or layers", t => {
   const {ui} = fixture(t), panel = new Node();

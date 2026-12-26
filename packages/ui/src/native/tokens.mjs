@@ -111,6 +111,8 @@ export const CODEX_THEME_TOKENS = Object.freeze([
   "--shadow-dropdown-overlay",
   "--popover-overlay-ring-width",
   "--shadow-popover-overlay",
+  "--max-height-suggestion-menu",
+  "--suggestion-menu-gutter",
   "--suggestion-menu-border-width",
   "--suggestion-menu-shadow",
   "--radius-suggestion-menu",

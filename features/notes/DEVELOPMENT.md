@@ -36,6 +36,6 @@ Quick Prompts 与原生 Add 一样定位到 `data-composer-body` 上沿；`data-
 
 管理页与输入框共享 frontend 源码，构建时由 `packages/plugin/src/prompts-app.mjs` 包装为管理模式。官方页面的 CRUD 经 MCP 工具调用由 MCX 管理的 notes 服务；功能关闭时拒绝请求，MCP 进程不创建额外数据库或启动 notes。
 
-管理页使用动作通过 MessagePort 发送到发起 App 所在原生窗口，Codex Adapter 核对 iframe（包含 sandbox proxy 子 iframe）的资源 URI 与 MCX 所有权。`adapters/codex/insertion.mjs` 拥有插入生命周期：记住本窗口最后操作的输入框与路由；官方全页面卸载输入框时恢复原聊天路由，等待同身份输入框挂载。填入前复核焦点、路由、节点与 4 秒请求截止时间；用户失焦、导航或替换现有输入框时取消，不跨窗口转交。成功后才计数，计数失败不重试正文。直接 Quick Prompts 保持同步填入自己的 editable；所有路径均不发送消息。
+管理页使用动作的窗口绑定见 [Plugin](../../packages/plugin/DEVELOPMENT.md)。宿主只列出侧栏原生数据中的本地项目和其所属的会话，标题未知时显示创建时间。选定后复核归属，已有会话等待指定 thread ID，新建会话调用 26.1218.42203 的 startNewConversation 指定 Codex 模式和全新草稿，再校验路由 nonce 与 selectedProject。直接导航到首页会沿用 Work 模式，导致项目未生效。取消、失焦、目标变更和导航超时均不重放。填入后才计数，不自动发送。
 
 `src/injection-source.mjs` 显式序列化 notes Adapter 与 frontend。没有共享插入队列或持续轮询；HTTP/MCP 白名单只开放已有数据操作，不开放全局插入请求。卸载清理监听，已在等待的操作在填入前检测 abort。
