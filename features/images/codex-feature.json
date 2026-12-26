@@ -7,8 +7,8 @@
     "zh-CN": "图片集合"
   },
   "description": {
-    "en": "Browse generated images in one place and revisit their prompts.",
-    "zh-CN": "集中浏览生成的图片，查看提示词并复用创作思路。"
+    "en": "Browse local images and their prompts in Image Gen under Space.",
+    "zh-CN": "在 Space 的 Image Gen 中浏览本机生成的图片和提示词。"
   },
   "icon": {
     "viewBox": "0 0 24 24",

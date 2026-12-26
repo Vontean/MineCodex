@@ -7,8 +7,8 @@
     "zh-CN": "站点收藏"
   },
   "description": {
-    "en": "Find running project sites and save useful links for quick access.",
-    "zh-CN": "发现项目正在运行的网页，收藏常用网址，随时打开。"
+    "en": "Add local project sites or save links in Sites.",
+    "zh-CN": "在 Sites 添加本地项目站点或收藏常用网址。"
   },
   "entry": {
     "kind": "page-script",

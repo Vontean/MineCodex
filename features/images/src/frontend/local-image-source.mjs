@@ -94,7 +94,10 @@ export function installLocalImageSource(config, signal, sources, native) {
     const navigation = document.createElement("div");
     navigation.dataset.minecodexImageNavigation = "true";
     const category=entry.mode==="space-category";
-    if (category) entry.header.firstElementChild.append(navigation);
+    if (category) {
+      navigation.style.paddingBlockEnd = "calc(var(--spacing, 4px) * 3)";
+      entry.header.firstElementChild.append(navigation);
+    }
     else entry.tabs.parentElement.append(navigation);
     const area = document.createElement("section");
     area.className = entry.content.className;
