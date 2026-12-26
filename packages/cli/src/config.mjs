@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-export const FEATURE_IDS = Object.freeze(["model-slider", "notes", "images", "session-status", "usage-meter", "sidebar-focus", "sites", "markdown-reading", "mermaid-diagrams", "file-navigation", "files-auto-refresh", "quick-chat", "composer-expand"]);
+export const FEATURE_IDS = Object.freeze(["model-slider", "notes", "images", "session-status", "sidebar-focus", "sites", "markdown-reading", "mermaid-diagrams", "file-navigation", "files-auto-refresh", "quick-chat", "composer-expand"]);
 export const DEFAULT_CONFIG = Object.freeze({
   schemaVersion: 1,
   features: Object.freeze({
@@ -10,7 +10,6 @@ export const DEFAULT_CONFIG = Object.freeze({
     notes: true,
     images: true,
     "session-status": true,
-    "usage-meter": true,
     "sidebar-focus": true,
     sites: true,
     "markdown-reading": true,
@@ -43,6 +42,7 @@ export function normalizeConfig(value = {}) {
     ...normalizeFeatures(value.features),
   };
   // 已移除的功能不继承旧配置中的开关。
+  delete features["usage-meter"];
   delete features["unread-inbox"];
   delete features["hide-upsell-banner"];
   // 清理已退役的独立 Quick Chat 修复开关。

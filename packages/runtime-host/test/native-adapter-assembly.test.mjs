@@ -1,3 +1,4 @@
+import {FEATURE_IDS} from '../../cli/src/config.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {discoverFeatures} from '../src/feature-registry.mjs';
@@ -5,8 +6,7 @@ import {fileURLToPath} from 'node:url';
 
 test('all registered adapter factories produce self-contained page-script function bodies',async()=>{
   const features=await discoverFeatures(fileURLToPath(new URL('../../../features/',import.meta.url)));
-  assert.equal(features.length,13);
-  assert.equal(features.some(feature=>['unread-inbox','hide-upsell-banner'].includes(feature.id)),false);
+  assert.deepEqual(features.map(feature=>feature.id).sort(),[...FEATURE_IDS].sort());
   for(const feature of features) {
     if(feature.entry.kind!=='page-script')continue;
     assert.equal(typeof feature.pageScript.source,'string',feature.id);

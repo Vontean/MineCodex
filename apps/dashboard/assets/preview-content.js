@@ -1,14 +1,11 @@
 // 稳定 feature ID 对应功能说明；演示资源与实时状态分开维护。
 const content = {
   'model-slider': [
-    ['输入框的模型选择区域。', '模型与思考档位分散，切换不够直接。', '打开模型窗口，选择模型与思考档位；收藏常用模型以便再次选择。'],
-    ['The model selector beside the composer.', 'Switching models and reasoning levels takes extra steps.', 'Open the model panel, choose a model and reasoning level, and save favorites for quick access.']],
+    ['输入框的模型选择区域。', '模型较多时，逐个查找常用模型费时。', '按模型名或提供商搜索，收藏常用模型，沿用原生思考档位。'],
+    ['The model selector beside the composer.', 'Long model lists make favorites hard to find.', 'Search by model or provider, save favorites, and keep native reasoning levels.']],
   notes: [
     ['官方 Prompt 页面与输入框旁的 Quick Prompts。', '常用提示词需要反复查找和复制。', '按分类管理提示词，从 Quick Prompts 填入当前输入框；填入后由你检查并发送。'],
     ['The Prompt page and Quick Prompts beside the composer.', 'Reusable prompts are hard to find and copy repeatedly.', 'Organize prompts by category and insert one into the current composer. Review it before sending.']],
-  'usage-meter': [
-    ['Codex 侧栏的额度环。', '查看剩余额度需要打开账号菜单。', '用额度环查看使用比例，点击打开用量详情。'],
-    ['The usage ring in the Codex sidebar.', 'Checking remaining usage requires opening the account menu.', 'Read usage at a glance, then click for usage details.']],
   'session-status': [
     ['当前会话的状态区域。', '会话用量与生成速度不容易集中查看。', '查看当前会话的用量、上下文和生成指标；可用项目取决于会话与提供方。'],
     ['The current conversation’s status area.', 'Usage and generation metrics are spread across the interface.', 'Read session usage, context and generation metrics when supported by the session and provider.']],

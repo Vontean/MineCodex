@@ -50,7 +50,6 @@ POST /api/data/preview 和 POST /api/data/import：预检与执行。
 | Sites | sites.json、project-history.json、previews | 只迁移公网 HTTP(S) 网址与标题；本地/内网地址、项目路径、启动命令、预览与发现历史不迁移 |
 | Images | local-image-source 索引、隐藏与云端身份关联；本机图片文件 | 本机文件与账号身份不可仅靠索引复原，不迁移 |
 | Session Status | Codex JSONL、展开偏好 | 日志为原生数据，用量派生；展开偏好留本机 |
-| Usage Meter | 当前账号额度读取 | 无独立持久化内容，不导出账号数据 |
 | Enhance Quick Chat | 原生经典聊天与呈现状态 | 无独立内容，不复制或导出聊天历史 |
 | Expand Long Drafts | 原生输入框草稿 | 无独立内容，不导出草稿 |
 | Sidebar Focus | 原生侧栏状态 | 无独立内容，不改变原生偏好 |

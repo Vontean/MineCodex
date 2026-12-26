@@ -1,27 +1,27 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/hero-dark.svg">
-    <img src="./assets/readme/hero.svg" width="100%" alt="MineCodex：让 Codex 更顺手。13 项按需开启的 Codex Desktop 交互增强，支持 macOS 与 Windows。">
+    <img src="./assets/readme/hero.svg" width="100%" alt="MineCodex：让 Codex 更顺手。12 项按需开启的 Codex Desktop 交互增强，支持 macOS 与 Windows。">
   </picture>
 </p>
 
 <p align="center">
   <a href="#安装">安装</a> ·
-  <a href="#13-项增强">全部功能</a> ·
+  <a href="#12-项增强">全部功能</a> ·
   <a href="#它如何工作">工作方式与隐私</a> ·
   <a href="#常见问题">常见问题</a>
 </p>
 
-**MineCodex 是一个给 Codex Desktop 用的增强工具箱。** 它在你熟悉的 Codex 界面里补上一些顺手的小功能：更快地切换模型、一键填入常用提示词、随时看到剩余额度、更舒服地阅读长文档和图表。每一项都可以单独开关，外观沿用 Codex 原生风格，看起来就像 Codex 本来就有。
+**MineCodex 是一个给 Codex Desktop 用的增强工具箱。** 它在你熟悉的 Codex 界面里补上一些顺手的小功能：更快地切换模型、一键填入常用提示词、更舒服地阅读长文档和图表。每一项都可以单独开关，外观沿用 Codex 原生风格，看起来就像 Codex 本来就有。
 
 <table>
   <tr>
     <td width="50%"><img src="./apps/dashboard/assets/previews/model-slider.jpg" alt="模型窗口：在输入框旁直接选择模型与思考档位"></td>
-    <td width="50%"><img src="./apps/dashboard/assets/previews/usage-meter.jpg" alt="额度环：在侧栏查看五小时与每周剩余额度"></td>
+    <td width="50%"><img src="./apps/dashboard/assets/previews/notes.jpg" alt="提示词库：管理和插入常用提示词"></td>
   </tr>
   <tr>
     <td><b>模型窗口</b> · 在输入框旁选模型和思考档位，常用模型可收藏</td>
-    <td><b>额度环</b> · 不打开菜单，也能看到五小时和每周额度</td>
+    <td><b>提示词库</b> · 按分类查找常用提示词，填入后再编辑</td>
   </tr>
   <tr>
     <td><img src="./apps/dashboard/assets/previews/session-status.jpg" alt="会话状态：查看当前会话的 Token 用量、上下文与生成速度"></td>
@@ -33,7 +33,7 @@
   </tr>
 </table>
 
-## 13 项增强
+## 12 项增强
 
 全部功能都可以在控制台单独开关。控制台里每一项都配有真实录屏，可以先看效果再决定是否开启。
 
@@ -41,8 +41,7 @@
 | --- | --- | --- |
 | 选模型与提示词 | **模型窗口** | 模型和思考档位放在一起选，常用模型可搜索、可收藏。 |
 | | **提示词库** | 按分类管理常用提示词，一键填入输入框；不会自动发送，由你检查后再发。 |
-| 掌握用量 | **额度环** | 侧栏常驻五小时与每周剩余额度，点击查看用量详情。 |
-| | **会话状态** | 当前会话的 Token 用量、上下文占用和回复速度集中显示。 |
+| 掌握用量 | **会话状态** | 当前会话的 Token 用量、上下文占用和回复速度集中显示。 |
 | 阅读文档与图表 | **Markdown 阅读增强** | 长文排版更舒服，支持章节目录、脚注跳转、表格展开和代码复制。 |
 | | **Mermaid 图表增强** | 复杂图表布局更清楚，可缩放、可下载 PNG；关闭后恢复原生图表。 |
 | 浏览项目文件 | **文件级联浏览** | 点击文件路径，分列浏览相邻目录并切换文件。 |

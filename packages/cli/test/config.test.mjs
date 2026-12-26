@@ -11,7 +11,7 @@ test("config keeps established defaults and enables reading by default and prese
   await writeFile(configPath, JSON.stringify({
     schemaVersion: 1,
     future: { channel: "preview" },
-    features: { notes: false, "future-plugin": true },
+    features: { notes: false, "usage-meter": true, "future-plugin": true },
   }));
 
   const config = await readConfig(configPath);
@@ -21,7 +21,6 @@ test("config keeps established defaults and enables reading by default and prese
     "model-slider": true,
     images: true,
     "session-status": true,
-    "usage-meter": true,
     "sidebar-focus": true,
     sites: true,
     "markdown-reading": true,
