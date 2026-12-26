@@ -25,14 +25,14 @@ export async function loadRspackQuickChatBindings(registry, commandCatalog) {
   if (typeof create!=='function') throw new Error('quick-chat-lifecycle-contract-unavailable');
   try {
     const discard=registry.value(entry,(value,source)=>typeof value==='function'&&/draftKey:/.test(source)&&/content:null/.test(source)&&/conversationId,""/.test(source),'Quick Chat discard');
-    const actions=String(discard).match(/let ([\w$]+)=([\w$]+)\.get\(([\w$]+)\);([\w$]+)\(\2\),\2\.set\(\3,null\),null!=\1&&\((?:\(0,)?([\w$]+\.[\w$]+)\)?\(\2,\{draftKey:\1\.conversationId,content:null\}\),(?:\(0,)?([\w$]+\.[\w$]+)\)?\(\2,\1\.conversationId,""\),\2\.set\(([\w$]+\.[\w$]+),\1\.conversationId,(?:[\w$]+=>0===[\w$]+\.length\?[\w$]+:)?\[\]\)/);
+    const actions=String(discard).match(/let ([\w$]+)=([\w$]+)\.get\(([\w$]+)\);([\w$]+)\(\2\),\2\.set\(\3,null\)/);
     if (!actions) throw new Error('quick-chat-close-contract-unavailable');
     const session=exported(actions[3]),close=exported(actions[4]);
-    const draft=registry.binding(entry,actions[5]),text=registry.binding(entry,actions[6]),attachments=registry.binding(entry,actions[7]);
-    if ([close,draft,text].some(value=>typeof value!=='function')) throw new Error('quick-chat-close-contract-unavailable');
+    if (typeof close !== 'function') throw new Error('quick-chat-close-contract-unavailable');
     bindings.close=(scope,id)=>{
       if (scope.get(session)?.conversationId!==id) return false;
-      draft(scope,{draftKey:id,content:null});text(scope,id,'');scope.set(attachments,id,[]);close(scope);return true;
+      close(scope);
+      return true;
     };
   } catch { /* 关闭协议独立失效时仍保留打开能力。 */ }
   try {

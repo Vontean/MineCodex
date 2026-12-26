@@ -1,6 +1,6 @@
 import {loadRspackQuickChatBindings} from "./rspack.mjs";
-import { findCodexModule, codexModuleRegistry } from '../../../../../packages/codex-adapter/src/renderer/modules.mjs';
-import {quickChatLifecycleActions, quickChatScope} from "./lifecycle.mjs";
+import { codexAppScope, findCodexModule, codexModuleRegistry } from '../../../../../packages/codex-adapter/src/renderer/modules.mjs';
+import {quickChatLifecycleActions} from "./lifecycle.mjs";
 // 通过原生能力检查与已有会话分支定位打开动作，不依赖构建哈希或压缩名称。
 export function quickChatOpenExport(source) {
   const match = source.match(/function ([\w$]+)\(([\w$]+),[\w$]+=\{\}\)\{if\(!\2\.get\([\w$]+,\{name:[`"']chatgpt\.quick-chat[`"']\}\)\.isCapable\)return;let [\w$]+=\2\.get\([\w$]+\),[\w$]+=\2\.get\([\w$]+\);(?:if\(|[\w$]+==null\?)/);
@@ -40,7 +40,7 @@ export function quickChatNativeCommand(source) {
   return ids.has('quickChat');
 }
 
-export function installQuickChatShortcut(signal, codex, discover = null) {
+export function installQuickChatShortcut(signal, codex, discover = null, restorePage = null) {
   const windows = navigator.platform.startsWith('Win');
   let bindings = null, disposed = false, pendingFocus = null;
   const loading=new AbortController();
@@ -88,12 +88,12 @@ export function installQuickChatShortcut(signal, codex, discover = null) {
       const picker = codex.props(button, p => typeof p.onModeSelect === 'function' && typeof p.mode === 'string', 80);
       // 原生 ChatGPT 也使用 work 路由，具体产品由 workModeAccess 区分。
       if (picker?.mode !== 'codex' && !(picker?.mode === 'work' && picker.workModeAccess === 'chatgpt')) continue;
-      const scope=quickChatScope(codex,button);
+      const scope=codexAppScope(codex,button);
       if (scope) return scope;
     }
     // 侧栏可能卸载；从仍挂载的窗口内容取当前 scope，模式由原生状态判定。
     if (bindings?.mode) for (const anchor of document.querySelectorAll('[data-app-navigation-rail], [data-codex-composer-root], [data-chatgpt-composer], main, #root > *, #app > *')) {
-      const scope=quickChatScope(codex,anchor);
+      const scope=codexAppScope(codex,anchor);
       if (scope && bindings.mode(scope)==='codex') return scope;
     }
     return null;
@@ -130,12 +130,9 @@ export function installQuickChatShortcut(signal, codex, discover = null) {
       try {
         const actions=quickChatLifecycleActions(source);
         if (actions.mode && module[actions.mode]) bindings.mode=scope=>scope.get(module[actions.mode]);
-        if (['close','draft','text'].every(key=>typeof module[actions[key]]==='function') && module[actions.session] && module[actions.attachments]) {
+        if (typeof module[actions.close]==='function' && module[actions.session]) {
           bindings.close=(scope,id)=>{
             if (scope.get(module[actions.session])?.conversationId!==id) return false;
-            module[actions.draft](scope,{draftKey:id,content:null});
-            module[actions.text](scope,id,'');
-            scope.set(module[actions.attachments],id,[]);
             module[actions.close](scope);
             return true;
           };
@@ -164,6 +161,8 @@ export function installQuickChatShortcut(signal, codex, discover = null) {
     /^quick-chat-[\w-]+$/.test(error?.message) ? error.message : 'native-shortcut-contract-unavailable'); });
   function activate({minimize=false} = {}) {
     if (disposed || signal.aborted || !bindings || bindings.native) return false;
+    if (restorePage?.()) return true;
+    if (codex.route?.()?.startsWith('/mcp-app/') && activateExisting(minimize)) return true;
     const scope = context();
     if (scope && bindings.isOpen(scope) === false) {
       pendingFocus={scope,previous:new Set([...document.querySelectorAll('[data-floating-chat-surface]')].map(sessionId))};
@@ -176,7 +175,7 @@ export function installQuickChatShortcut(signal, codex, discover = null) {
     return true;
   }
   function close(surface,id) {
-    const scope=quickChatScope(codex,surface);
+    const scope=codexAppScope(codex,surface);
     if (!scope || !bindings?.close || disposed || signal.aborted) return false;
     pendingFocus=null;
     return bindings.close(scope,id);

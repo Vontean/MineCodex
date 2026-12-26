@@ -25,8 +25,8 @@ test('Rspack discovers renamed lifecycle roles and closes only the matching draf
   const f=await fixture(t),b=await loadRspackQuickChatBindings(f.registry,quickChatNativeCommand);
   assert.equal(b.native,false);assert.equal(b.isOpen(f.scope),true);assert.equal(b.mode(f.scope),'codex');
   b.create(f.scope);assert.equal(b.close(f.scope,'other'),false);assert.equal(b.close(f.scope,'current'),true);
-  assert.deepEqual(f.calls,[['create'],['draft',{draftKey:'current',content:null}],['text','current',''],['close']]);
-  assert.deepEqual(f.writes,[[f.files,'current',[]]]);
+  assert.deepEqual(f.calls,[['create'],['close']]);
+  assert.deepEqual(f.writes,[]);
   assert.equal(await loadRspackQuickChatIcon(f.registry),f.icon);
 });
 

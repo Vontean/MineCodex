@@ -1,3 +1,14 @@
+export function codexAppScope(codex, element) {
+  for (let fiber=codex.currentFiber(element),depth=0;fiber && depth++<200;fiber=fiber.return) {
+    const values=[];
+    for (let hook=fiber.memoizedState,count=0;hook && count++<150;hook=hook.next) values.push(hook.memoizedState?.current);
+    for (const row of fiber.updateQueue?.memoCache?.data ?? []) values.push(...row);
+    const scope=values.find(value=>typeof value?.get==='function' && typeof value.set==='function' && value.scope?.__scopeBrand==='AppScope');
+    if (scope) return scope;
+  }
+  return null;
+}
+
 // 只沿原生应用入口链读取模块引用；预加载标签不是完整的模块清单。
 export async function findCodexModule(name, {read = null, signal, all = false, waitForEntry = false, via = []} = {}) {
   const links = () => [...document.querySelectorAll('link[rel="modulepreload"],script[src]')]

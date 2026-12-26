@@ -7,15 +7,14 @@
     "zh-CN": "快捷聊天增强"
   },
   "description": {
-    "en": "Open Quick Chat from the Codex sidebar, restore minimized chats, expand after sending, and browse chat history.",
-    "zh-CN": "从 Codex 侧栏打开快捷聊天，恢复最小化输入框、发送后展开并查看聊天历史。"
+    "en": "Open or restore Quick Chat and close it without losing your draft.",
+    "zh-CN": "打开或恢复原生快捷聊天，关闭浮窗时保留草稿。"
   },
   "entry": {
     "kind": "page-script",
     "script": "src/frontend/entry.mjs",
     "sourceFactory": "src/injection-source.mjs",
     "resources": {
-      "history": "assets/history.svg",
       "close": "assets/close.svg"
     }
   },
