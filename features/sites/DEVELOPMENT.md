@@ -41,3 +41,5 @@ Codex `26.1029.61003`（macOS Plus）将 Sites 原生 ownership 导航改为 `ow
 ## Space 分类
 
 macOS Codex 26.1218.42203（build 47485） 在 Space → Sites 内单独显示 Sites 和 Added by you，保留外层分类。隔离窗口已切换图集与站点、打开添加窗口。未保存站点或操作远端数据。
+
+Add site 的项目结果滚动区与对话框内容等宽。候选行左右各留 12px，悬停背景和圆角不能被外层滚动容器裁掉。

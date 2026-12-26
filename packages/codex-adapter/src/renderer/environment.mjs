@@ -88,7 +88,7 @@ export function createCodexEnvironment() {
       const location = router.state.location;
       return {path:location.pathname + (location.search ?? "") + (location.hash ?? ""), key:location.key};
     };
-    return {location:read, navigate:path => router.navigate(path, {replace:true}),
+    return {location:read, draftNonce:()=>router.state.location.state?.focusComposerNonce, navigate:(path,state) => router.navigate(path, {replace:true,state}),
       subscribe:callback => router.subscribe(state => {
         if (!state.navigation?.state || state.navigation.state === "idle") callback(read());
       })};

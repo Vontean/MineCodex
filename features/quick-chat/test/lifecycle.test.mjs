@@ -21,11 +21,11 @@ function commands(){return [{id:\`newTask\`,titleIntlId:\`codex.command.newThrea
 export{open as opener,fresh as creator,opened as active,session as current,page as contextual,close as closer,draft as draftAction,text as textAction,attachments as files,mode as product};`;
 
 test('native lifecycle discovery follows roles rather than minified names',()=>{
-  assert.deepEqual(quickChatLifecycleActions(source),{session:'current',close:'closer',draft:'draftAction',text:'textAction',attachments:'files',mode:'product'});
+  assert.deepEqual(quickChatLifecycleActions(source),{session:'current',close:'closer',mode:'product'});
   assert.deepEqual(quickChatLifecycleActions(source.replaceAll('discard','renamedDiscard').replaceAll('attachments','renamedFiles')),quickChatLifecycleActions(source));
 });
 
-test('native close clears only the current chat draft and attachments without destroying its running session',async()=>{
+test('native close preserves the current chat draft and attachments without destroying its running session',async()=>{
   const dir=await mkdtemp(join(tmpdir(),'mcx-close-'));
   const previous={document:globalThis.document,navigator:Object.getOwnPropertyDescriptor(globalThis,'navigator'),fetch:globalThis.fetch};
   let shortcut;
@@ -46,8 +46,8 @@ test('native close clears only the current chat draft and attachments without de
     assert.equal(shortcut.close(surface,'other-chat'),false);
     assert.deepEqual(native.calls,[]);
     assert.equal(shortcut.close(surface,'chat'),true);
-    assert.deepEqual(native.calls,[['draft',{draftKey:'chat',content:null}],['text','chat',''],['close']]);
-    assert.deepEqual(writes,[[native.files,'chat',[]],[native.active,false]]);
+    assert.deepEqual(native.calls,[['close']]);
+    assert.deepEqual(writes,[[native.active,false]]);
     assert.equal(scope.get(native.current),session);
     shortcut.dispose();assert.equal(shortcut.close(surface,'chat'),false);
   } finally {

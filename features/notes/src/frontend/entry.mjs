@@ -27,6 +27,7 @@ function appearanceLabel(key) {
 function errorMessage(error) {
   const messages = {
     "No available input in the focused window": "当前窗口没有可用输入框，请先打开聊天并确认 MCX 增强服务已开启。",
+    "Open the project sidebar to choose a local project": "请先展开项目侧栏，再选择本地项目。",
     "Input changed before insertion": "输入框已切换，请重新选择提示词。",
     "Enable Prompts in MineCodex first": "请先在 MineCodex 中开启提示词。",
     "Open a chat before using a prompt.": "请先打开一个对话，再使用提示词。",
@@ -255,7 +256,7 @@ function renderList() {
   clearQuickPreview(true);
   quickTabsObserver?.disconnect();
   panel.replaceChildren();
-  const list = element("div", "qp-scroll");
+  const list = element("div", "qp-scroll vertical-scroll-fade-mask");
   if (!items.length)
     list.append(
       element("div", "qp-empty", text("No prompts yet", "还没有提示词")),
@@ -332,7 +333,10 @@ function open() {
   config.ui.surface(panel, "composer-menu");
   panel.setAttribute("role", "dialog");
   panel.setAttribute("aria-label", text("Quick Prompts", "快捷提示词"));
+  panel.popover = "manual";
+  Object.assign(panel.style, {inset:"auto", margin:"0"});
   document.body.append(panel);
+  panel.showPopover?.();
   button.setAttribute("aria-expanded", "true");
   button.setAttribute("data-state", "open");
   position();
@@ -368,7 +372,6 @@ function sync() {
     composerRoot = card;
   }
   composerEditable = nativeComposer?.editable ?? null;
-  insertionBridge?.remember(nativeComposer);
   if (!add) return;
   if (
     panel &&
@@ -1649,7 +1652,19 @@ document.addEventListener(
 );
 window.addEventListener("resize", () => { clearQuickPreview(true); position(); }, { signal });
 window.addEventListener("scroll", position, { signal, capture: true });
-const insertionBridge = config.management ? null : installPromptInsertion(signal, {
+if (!config.management) installPromptInsertion(signal, {
+  connectWebview:connectPromptWebview,
+  resolveSession:life=>resolveNewSession(config.codex,life),
+  notifyFailure:()=>{
+    const notice = element("div","",text("Couldn’t insert the prompt. Open the target chat and use Quick Prompts.","提示词未填入。请打开目标会话，从输入框旁的提示词库选择。"));
+    notice.setAttribute("role","alert");
+    notice.style.cssText="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:10px 16px;border-radius:12px";
+    config.ui.surface(notice,"popover");
+    document.body.append(notice);
+    setTimeout(()=>notice.remove(),5000);
+  },
+  projects:()=>promptProjects(config.codex),
+  choose:(projects,life)=>choosePromptDestination(projects,config.ui,life),
   codex:config.codex, api, insertText:(body,editable) => window.__codexPersonalRuntime.insertText(body,editable),
 });
 if (config.management) openPage(); else sync();

@@ -6,6 +6,8 @@
 Prompts 页面负责新增、编辑、分类、Emoji、排序和统计；Quick Prompts Popover 只浏览和插入。移除旧顶部 Notes 入口、固定摘要、Todo 和 Files 界面。沿用 `notes` 功能 ID 与 SQLite，保留已有提示词、历史 Todo / Files 数据和用户文件。
 
 ## 原生参照与入口
+Quick Prompts 的尺寸来自 Codex 26.1218.42203 原生 Add 菜单实测。列表使用原生 vertical-scroll-fade-mask，只有可继续滚动的一端渐隐。
+
 视觉参照来自已记录的 Library、SymbolBrowser 与 Composer 原生组件。官方入口依据 Codex 26.930.51102 的安装源码；输入框展开方向的依据见下文，旧注入页面壳不作为当前管理页接入方式。
 
 - Prompt 管理页由 MCX 官方 MCP 插件注册 global 与 thread 入口，使用现有 book-open 图标；名称为 Prompt，不注入 navbar。侧栏固定与收纳由 Codex 管理；panel 的 New tab → More tools → Plugins and MCPs 经 thread 入口打开同一管理页。默认与填充图标共用原生 20px 容器；填充资源通过 viewBox 留白对齐可见宽度，选中时不放大。
@@ -19,10 +21,11 @@ Prompts 页面负责新增、编辑、分类、Emoji、排序和统计；Quick P
 | 入口图标 | 原生 CompactSource / LeadingSource | 16 / 20px |
 | 页面内容 | 原生 Library header | 最大 1440px，左右 48px / 窄屏 30px |
 | Tabs | 原生 Library tablist | 36px 高，胶囊，左右 16px |
-| Popover 圆角 | --radius-suggestion-menu，回退 --radius-2xl | 20px |
-| Popover 内边距 | --spacing | 4px，底部保留内边距 |
+| Popover 圆角 | --radius-suggestion-menu，回退 --radius-2xl | 16px |
+| Popover 内边距 | --suggestion-menu-gutter | 四边 6px，外层保留 1px 描边 |
+| Popover 高度 | --max-height-suggestion-menu | 上限 320px，空间不足时缩短 |
 | Popover 列表行 | --suggestion-menu-item-padding / --app-menu-item-padding / --padding-row-y、--padding-row-x | 5px 8px |
-| 行圆角 | --suggestion-menu-item-radius / --radius-xl | 15px |
+| 行圆角 | --suggestion-menu-item-radius / --radius-xl | 12px |
 | Popover 位置 | Add 所属的 `[data-composer-body]`；Chat／Work home 下方、Codex home 与已有会话上方 | 与输入框主体等宽，间隔 4px；外层 Root 的 diff / request stack 不参与定位 |
 | 页面条目正文预览宽度 | `.pm-preview` 的 `max-width:65%` | 相对于条目文字区域 `.pm-info`，单行省略；标题与点击区域保持全宽 |
 
@@ -96,3 +99,5 @@ All 按分类呈现单行横向书架，排序仍在各分类内生效；超出�
 官方 Prompt 页面复用 `src/frontend/entry.mjs` 的管理模式与共享 UI 安装器，经 MCP 工具访问由 MCX 管理的 notes 服务；沿用 SQLite、分类、排序与统计。iframe 通过 MCP 宿主变量映射主题，不读取父窗口 DOM。
 
 输入框模式只保留 Quick Prompts，不注册 navbar 入口。普通聊天、home、浮动聊天与侧面板使用 Codex Adapter 的 insertion 能力，捕获具体 editable；重建或切换时重新定位。官方页面的使用动作只发往来源窗口，保留 iframe 获焦前的输入框；全页面卸载输入框时恢复该窗口原聊天路由。填入前复核焦点、路由、4 秒截止时间与目标身份。成功后才记使用次数；用户导航、失焦或输入框变化时中止，所有路径都不自动发送。
+
+输入框入口使用浏览器顶层 Popover，优先跟随 Add 方向，空间不足时翻转，长草稿占满两侧空间时锚定工具栏。管理页 Use 打开独立的项目选择框，选择后优先提供新建会话，下方列出该项目已有的本地会话。

@@ -7,8 +7,8 @@
     "zh-CN": "侧栏聚焦"
   },
   "description": {
-    "en": "Collapse other sidebar groups with one click, then click again to restore them.",
-    "zh-CN": "一键收起侧栏中的其他分组，再次点击恢复原来的展开状态。"
+    "en": "Focus on the current task’s project and group. Click again to restore the layout.",
+    "zh-CN": "聚焦当前任务所在的分类和项目，再点一次恢复侧栏布局。"
   },
   "entry": {
     "kind": "page-script",

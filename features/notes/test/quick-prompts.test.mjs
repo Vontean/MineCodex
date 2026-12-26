@@ -274,19 +274,19 @@ test("Quick Prompts anchors to the composer body when diff and request stacks ex
   const source = await readFile(new URL("../src/frontend/entry.mjs", import.meta.url), "utf8");
   const positioning = source.slice(source.indexOf("function position()"), source.indexOf("function close("));
   const panel = { style:{} };
-  let bodyRect = { left:100, top:600, width:720 };
+  let bodyRect = { left:100, top:600, bottom:700, width:720 };
   const root = { isConnected:true, getBoundingClientRect:()=>{ throw new Error("Outer stack must not be used as the anchor"); } };
   const add = { closest:selector=>selector === "[data-composer-body]" ? { getBoundingClientRect:()=>bodyRect } : selector.includes("composer-root") ? {getAttribute:()=>"thread"} : null };
-  const menu = new Function("getComputedStyle", `return (${installComposerMenu.toString()})(null, {surface:()=>{},layer:()=>{}});`)(()=>({zoom:"1"}));
+  const menu = new Function("getComputedStyle", "innerHeight", `return (${installComposerMenu.toString()})(null, {surface:()=>{},layer:()=>{}});`)(()=>({zoom:"1",getPropertyValue:()=>"360px"}),900);
   const position = new Function("panel", "composerRoot", "addButton", "config", `${positioning}; return position;`)(panel, root, add, {ui:menu});
   position();
-  assert.deepEqual(panel.style, { left:"100px", top:"596px", transform:"translateY(-100%)", width:"720px", maxHeight:"400px" });
+  assert.deepEqual(panel.style, { left:"100px", top:"596px", transform:"translateY(-100%)", width:"720px", maxHeight:"360px" });
   // 上方组件高度变化不影响主体坐标；主体移动后继续跟随。
   position();
   assert.equal(panel.style.top, "596px");
-  bodyRect = { left:120, top:330, width:500 };
+  bodyRect = { left:120, top:330, bottom:430, width:500 };
   position();
-  assert.deepEqual(panel.style, { left:"120px", top:"326px", transform:"translateY(-100%)", width:"500px", maxHeight:"314px" });
+  assert.deepEqual(panel.style, { left:"120px", top:"326px", transform:"translateY(-100%)", width:"500px", maxHeight:"310px" });
 });
 
 
@@ -311,5 +311,15 @@ test("Chat and Work home follow native bottom placement while Codex home stays a
   nativeSide="bottom";placement="thread";menu.composerMenu(panel,add);
   assert.equal(panel.style.top,"148px");
   assert.equal(panel.style.transform,"translateY(-100%)");
-  assert.equal(panel.style.maxHeight,"142px");
+  assert.equal(panel.style.maxHeight,"140px");
+});
+
+test("Quick Prompts uses the toolbar when a tall draft leaves no room around the composer",()=>{
+  const body={getBoundingClientRect:()=>({left:12,top:14,bottom:396,width:420})};
+  const add={closest:s=>s==='[data-composer-body]'?body:null,getBoundingClientRect:()=>({top:350})};
+  const menu=new Function("getComputedStyle","innerHeight",`return (${installComposerMenu.toString()})(null,{surface:()=>{},layer:()=>{}})`)(()=>({zoom:1}),410);
+  const panel={style:{}};
+  menu.composerMenu(panel,add);
+  assert.equal(panel.style.top,'346px');
+  assert.equal(panel.style.maxHeight,'320px');
 });

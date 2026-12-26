@@ -46,6 +46,7 @@ function reconcile() {
   }
   const label = active ? text("Restore layout", "恢复布局") : text("Focus current task", "聚焦当前任务");
   if (button.getAttribute("aria-label") !== label) button.setAttribute("aria-label", label);
+  button.setAttribute("data-minecodex-tooltip-side", nativeFocus.tooltipSide(bell));
   button.setAttribute("data-minecodex-tooltip", label);
   const pressed = String(active);
   if (button.getAttribute("aria-pressed") !== pressed) {

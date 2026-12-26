@@ -22,7 +22,6 @@
 [data-mcx-sites=dialog] [role=tabpanel],[data-mcx-sites=dialog] form {min-height:0;display:flex;flex-direction:column}
 [data-mcx-sites=dialog] h3 {font-size:var(--mcx-text-sm);font-weight:var(--font-weight-medium);color:var(--mcx-color-text-secondary);margin:20px 0 6px}
 [data-mcx-sites=dialog] p {color:var(--mcx-color-text-secondary);font-size:var(--mcx-text-sm);margin:6px 0 16px}
-[data-mcx-sites=dialog] .mcx-site-candidate {padding:12px 0;border-bottom:1px solid var(--mcx-color-border)}
 [data-mcx-sites=dialog] .mcx-site-candidate>div {min-width:0}
 [data-mcx-sites=dialog] .mcx-site-url {color:var(--mcx-color-text-secondary);font-size:var(--mcx-text-sm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 [data-mcx-sites=dialog] label:not(.mcx-site-candidate) {display:block;margin:14px 0 6px;font-size:var(--mcx-text-sm);font-weight:var(--font-weight-medium)}
@@ -41,9 +40,9 @@
 [data-mcx-sites=dialog] .mcx-site-icon {display:flex;align-items:center;justify-content:center;width:28px;height:28px;flex:none;border:0;border-radius:var(--mcx-radius-full);padding:0;background:transparent;color:var(--mcx-color-text-secondary)}
 [data-mcx-sites=dialog] .mcx-site-icon svg {width:16px;height:16px}
 [data-mcx-sites=dialog] .mcx-site-icon:hover {background:var(--mcx-color-background-primary-ghost-hover);color:var(--mcx-color-text-primary)}
-[data-mcx-sites=dialog] .mcx-site-results {max-height:340px;min-height:100px;overflow:auto;margin:0 -8px}
+[data-mcx-sites=dialog] .mcx-site-results {max-height:340px;min-height:100px;overflow:auto;margin:0}
 [data-mcx-sites=dialog] .mcx-site-results h3 {margin:12px 8px 4px;color:var(--mcx-color-text-tertiary);font-weight:500}
-[data-mcx-sites=dialog] .mcx-site-candidate {width:100%;padding:10px 8px;border:0;background:transparent;border-radius:var(--mcx-radius-lg);color:var(--mcx-color-text-primary);text-align:start;font:inherit}
+[data-mcx-sites=dialog] .mcx-site-candidate {box-sizing:border-box;width:100%;padding:10px 12px;border:0;background:transparent;border-radius:var(--mcx-radius-lg);color:var(--mcx-color-text-primary);text-align:start;font:inherit}
 [data-mcx-sites=dialog] .mcx-site-candidate:hover:not(:disabled),[data-mcx-sites=dialog] .mcx-site-candidate:focus-visible {background:var(--mcx-color-background-primary-ghost-hover)}
 [data-mcx-sites=dialog] .mcx-site-candidate .mcx-site-candidate-info {flex:1;min-width:0}
 [data-mcx-sites=dialog] label.mcx-site-candidate {display:flex;align-items:center;gap:12px;margin:0;font-size:inherit;font-weight:inherit;cursor:pointer}

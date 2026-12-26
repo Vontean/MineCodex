@@ -163,3 +163,5 @@ Pro 分支的图库路由为 `/space/files?tab=images`，来源标签的 `varian
 套餐优先读取共享 Codex Adapter 的 `accounts/check` 当前账号记录，清单未加载时使用 `planAtLogin`。Plus 在 `/library` 的 browse 导航中将 Image Gen 插入 Images 后、All 前；保留 Suggested／Favorites／Folders／Images／All 的原生选择动作。图库内容和 Search library 均定位当前可见的 Library 外壳，不接入 `/images` 图片创作首页。其他已识别套餐保留 `/space/files?tab=images` 的 generated／uploaded 来源导航。身份未知时等待原生数据。
 
 Plus Library 具备图库所需的 route scope、library scope 与 intl；导航和图库继续由原生 Adapter 呈现。本地图片、提示词、分页和动作复用既有实现。注入主动隐藏原标签／内容后仍保持同一挂载；账号变化或离开 Library 时卸载并恢复原节点、搜索与 hidden 状态。
+
+Space 分类内的二级来源栏在最后一行下方保留 3 个 spacing 单位（12px），避免图片贴到切换按钮。

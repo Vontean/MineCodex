@@ -28,7 +28,6 @@ test("config keeps established defaults and enables reading by default and prese
     "file-navigation": true,
     "files-auto-refresh": true,
     "quick-chat": true,
-    "composer-expand": true,
   });
   assert.deepEqual(config.future, { channel: "preview" });
 
