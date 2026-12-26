@@ -65,7 +65,7 @@ test('only standalone Minimize anchors History; the expanded title header stays 
   const f=fixture(),header={checkVisibility:()=>true,hasAttribute:()=>false},standalone={...header};
   f.buttons.push(header,standalone);
   f.props.set(header,[{onMinimize:()=>{},isCompact:false}]);
-  f.props.set(standalone,[{onMinimize:()=>{},isCompact:true,standalone:true}]);
+  f.props.set(standalone,[{onMinimize:()=>{},size:'composer',standalone:true}]);
   assert.equal(f.adapter.read(f.surface).minimize,standalone);
   f.buttons.pop();assert.equal(f.adapter.read(f.surface).minimize,undefined);
 });

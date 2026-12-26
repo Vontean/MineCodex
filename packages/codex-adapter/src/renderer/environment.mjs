@@ -20,9 +20,9 @@ export function createCodexEnvironment() {
   }
   function composer(element = null, {threadOnly=true, purpose="thread"} = {}) {
     const insertion = purpose === "insertion";
-    const rootSelector = insertion ? '[data-codex-composer-root], [data-chatgpt-composer]' : '[data-codex-composer-root]';
+    const rootSelector = insertion ? '[data-codex-composer-root], [data-chatgpt-composer], [data-thread-find-composer][data-composer-placement]' : '[data-codex-composer-root]';
     const candidates = element ? [element] : [...document.querySelectorAll(insertion
-      ? '[data-codex-composer="true"][contenteditable="true"], [data-chatgpt-composer] [data-composer-markdown][contenteditable="true"]'
+      ? '[data-codex-composer="true"][contenteditable="true"], [data-chatgpt-composer] [data-composer-markdown][contenteditable="true"], [data-thread-find-composer][data-composer-placement] [data-composer-markdown][contenteditable="true"]'
       : '[data-codex-composer="true"][contenteditable="true"]')];
     if (!element && insertion) candidates.sort((a,b) => Number(Boolean(b.closest(rootSelector)?.contains(document.activeElement))) - Number(Boolean(a.closest(rootSelector)?.contains(document.activeElement))));
     for (const editable of candidates) {
@@ -53,9 +53,23 @@ export function createCodexEnvironment() {
     return null;
   }
   function rail() {
-    const node = [...document.querySelectorAll('[data-app-navigation-rail]')].find(node => node.getBoundingClientRect().width > 0) ?? null;
+    const node = [...document.querySelectorAll('[data-app-navigation-rail], [data-sidebar-navigation-root] nav')].find(node => node.getBoundingClientRect().width > 0) ?? null;
     report("navigation-rail", Boolean(node), node ? null : "rail-unavailable");
     return node;
+  }
+  // Space 在同一路由内切换分类，以已提交的选中项为准。
+  function spaceSection(key) {
+    if (route() !== "/space") return null;
+    for (const tabs of document.querySelectorAll('[role="tablist"]')) {
+      if (!tabs.checkVisibility() || !props(tabs, p => p.variant === "browse" && p.selectedKey === key
+        && ["images", "sites"].every(id => p.tabs?.some(tab => tab.key === id)))) continue;
+      for (let header=tabs.parentElement; header; header=header.parentElement) {
+        const content=header.nextElementSibling;
+        if (!content?.classList.contains("flex-1") || !header.querySelector("input[placeholder]")) continue;
+        return {tabs,header,content,shell:header.parentElement,search:header.querySelector("input[placeholder]")};
+      }
+    }
+    return null;
   }
   function railSlot(ownGroup) {
     const node = rail();
@@ -139,7 +153,7 @@ export function createCodexEnvironment() {
       return {status:"available", planType, source:cachedPlan ? "accounts/check" : "planAtLogin", key:JSON.stringify([auth.userId, auth.accountId])};
     }};
   }
-  return { composer, composerSurface, rail, railSlot, route, navigation, account, mcpAppSource, currentThreadId:element => composer(element)?.threadId ?? null,
+  return { composer, composerSurface, rail, railSlot, spaceSection, route, navigation, account, mcpAppSource, currentThreadId:element => composer(element)?.threadId ?? null,
     // 仅供 UI／插件 native Adapter 使用，交互层不读取 React props。
     currentFiber, props, report, diagnostics:() => [...capabilities.values()].map(item => ({...item})) };
 }

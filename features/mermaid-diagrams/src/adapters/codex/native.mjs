@@ -47,7 +47,7 @@ export async function loadNativeMermaidActions(native, {read = async url => { co
 export function loadRspackMermaidActions(native) {
   const registry=native.rspack;
   const preview=registry.module(source=>source.includes('imagePreviewDialog.label')&&source.includes('suggestedFilename:')&&source.includes('downloadSrc:'),'diagram preview download');
-  const call=preview.source.match(/\(0,([\w$]+\.[\w$]+)\)\(\{downloadSrc:[^}]*suggestedFilename:/);
+  const call=preview.source.match(/(?:\(0,)?([\w$]+\.[\w$]+)\)?\(\{downloadSrc:[^}]*suggestedFilename:/);
   const icon=call&&preview.source.slice(call.index).match(/children:\(0,[\w$]+\.jsx\)\(([\w$]+\.[\w$]+),\{className:"icon-xs"\}/)?.[1];
   // 新版原生图标通过组件 + asset 绘制，沿真实下载按钮读取两者。
   const assetIcon=call&&preview.source.slice(call.index).match(/children:\(0,[\w$]+\.jsx\)\(([\w$]+\.[\w$]+),\{"aria-hidden":!1,asset:([\w$]+\.[\w$]+)\}/);

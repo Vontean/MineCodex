@@ -129,14 +129,16 @@ export async function codexModuleRegistry({read = async url => (await fetch(url)
       };
       const lazy = async (entry, name, {initialize = true} = {}) => {
         const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const match = entry.source.match(new RegExp(`[\\w$]+\\.e\\((\\d+)\\)\\.then\\([\\w$]+\\.bind\\([\\w$]+,"([^"\\n]+)"\\)\\)\\.then\\([\\w$]+=>\\(\\{default:[\\w$]+\\.${escaped}\\}\\)\\)`));
+        const direct=entry.source.match(new RegExp(`\\{${escaped}:[\\w$]+\\}=await [\\w$]+\\.e\\((\\d+)\\)\\.then\\(\\(\\)=>[\\w$]+\\("([^"\\n]+)"\\)\\)`));
+        const match = direct ?? entry.source.match(new RegExp(`[\\w$]+\\.e\\((\\d+)\\)\\.then\\((?:[\\w$]+\\.bind\\([\\w$]+,|\\(\\)=>[\\w$]+\\()"([^"\\n]+)"\\)\\)\\.then\\([\\w$]+=>\\(\\{default:[\\w$]+\\.${escaped}\\}\\)\\)`));
         let id;
         if (match) {
           await runtime.e(Number(match[1]));
           id=match[2];
         } else {
           // Pages 与 KaTeX 使用具名异步导入；依赖列表仍完全来自原生声明。
-          const group=entry.source.match(new RegExp(`Promise\\.all\\(\\[([^\\]]+)\\]\\)\\.then\\([\\w$]+\\.bind\\([\\w$]+,"([^"\\n]+)"\\)\\)(?:\\)\\.${escaped}\\b|\\.then\\(\\(\\{${escaped}(?=[:,}]))`));
+          const destructured=entry.source.match(new RegExp(`\\{${escaped}:[\\w$]+\\}=await Promise\\.all\\(\\[([^\\]]+)\\]\\)\\.then\\(\\(\\)=>[\\w$]+\\("([^"\\n]+)"\\)\\)`));
+          const group=destructured ?? entry.source.match(new RegExp(`Promise\\.all\\(\\[([^\\]]+)\\]\\)\\.then\\((?:[\\w$]+\\.bind\\([\\w$]+,|\\(\\)=>[\\w$]+\\()"([^"\\n]+)"\\)\\)(?:\\)\\.${escaped}\\b|\\.then\\(\\(\\{${escaped}(?=[:,}]))`));
           if(!group || !/^(?:[\w$]+\.e\(\d+\),?)+$/.test(group[1])) throw new Error('native-module-lazy-contract-unavailable');
           await Promise.all([...group[1].matchAll(/\.e\((\d+)\)/g)].map(item=>runtime.e(Number(item[1]))));
           id=group[2];

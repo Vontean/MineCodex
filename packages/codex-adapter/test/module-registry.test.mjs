@@ -48,7 +48,7 @@ test('lazy loading follows only the native declaration for the requested named c
 
 test('lazy chunk registration can skip executing a parent async component factory',async context=>{
   const f=fixture(context),loaded=[];
-  f.runtime.m.owner=Function('return function owner(e,t,r){return r.e(37).then(r.bind(r,"dialog")).then(e=>({default:e.NamedDialog}));}')();
+  f.runtime.m.owner=Function('return function owner(e,t,r){return (Promise.all([r.e(37),r.e(39)]).then(()=>r("dialog"))).NamedDialog;}')();
   f.runtime.e=async id=>loaded.push(id);
   const runtime=id=>{throw new Error(`Parent factory ${id} must not execute`);};
   Object.assign(runtime,f.runtime);
@@ -56,7 +56,7 @@ test('lazy chunk registration can skip executing a parent async component factor
   const owner=registry.module(source=>source.includes('NamedDialog'),'dialog owner');
   const result=await registry.lazy(owner,'NamedDialog',{initialize:false});
   assert.equal(result.id,'dialog');
-  assert.deepEqual(loaded,[37]);
+  assert.deepEqual(loaded,[37,39]);
 });
 
 test('initializes an async registry entry before reading its cached exports',async context=>{

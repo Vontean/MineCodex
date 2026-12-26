@@ -80,7 +80,7 @@ export function installLocalImageSource(config, signal, sources, native) {
   async function scan() {
     if (signal.aborted) return;
     const entry = sources.read();
-    if (mounted && mounted.entry.tabs === entry?.tabs && mounted.entry.accountKey === entry?.accountKey && mounted.entry.mode === entry?.mode) {
+    if (mounted && mounted.entry.tabs === entry?.tabs && mounted.entry.content === entry.content && mounted.entry.accountKey === entry?.accountKey && mounted.entry.mode === entry?.mode) {
       if (!mounted.active && mounted.nav && mounted.selectedKey !== entry.selectedKey) {
         mounted.selectedKey = entry.selectedKey;
         mounted.nav.render(entry.selectedKey);
@@ -93,7 +93,9 @@ export function installLocalImageSource(config, signal, sources, native) {
     if (!entry) return;
     const navigation = document.createElement("div");
     navigation.dataset.minecodexImageNavigation = "true";
-    entry.tabs.parentElement.append(navigation);
+    const category=entry.mode==="space-category";
+    if (category) entry.header.firstElementChild.append(navigation);
+    else entry.tabs.parentElement.append(navigation);
     const area = document.createElement("section");
     area.className = entry.content.className;
     area.id = "minecodex-image-gen-content";
@@ -152,7 +154,7 @@ export function installLocalImageSource(config, signal, sources, native) {
       }
       record.nav = nav;
       record.view = view;
-      entry.tabs.hidden = true;
+      if (!category) entry.tabs.hidden = true;
       record.selectedKey = entry.selectedKey;
       nav.render(entry.selectedKey);
       retry.onclick = () => fetchPage(record, true);

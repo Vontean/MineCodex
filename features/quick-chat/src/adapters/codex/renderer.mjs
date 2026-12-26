@@ -20,8 +20,7 @@ export function createQuickChatAdapter(codex) {
     const controller = codex.props(editable, props => props.composerController?.eventEmitter)?.composerController;
     const expanded = Boolean(floating.presentation === "expanded" || floating.forceExpanded);
     const minimize = [...surface.querySelectorAll('button')].find(button => {
-      const props = codex.props(button, props => (props.standalone === true || expanded) && typeof props.onMinimize === "function" && typeof props.isCompact === "boolean"
-        && Object.keys(props).every(key => ["standalone","isCompact","onMinimize"].includes(key)), 5);
+      const props = codex.props(button, props => (props.standalone === true || expanded) && typeof props.onMinimize === "function" && (props.size === "composer" || (expanded && props.size === "toolbar") || typeof props.isCompact === "boolean"), 5);
       return Boolean(props && button.checkVisibility({visibilityProperty:true}) && !button.hasAttribute('data-mcx-quick-chat-history') && !button.hasAttribute('data-mcx-quick-chat-close'));
     });
     const drag = expanded && [...surface.querySelectorAll('header button[data-quick-chat-drag-handle]')]

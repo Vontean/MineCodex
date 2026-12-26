@@ -12,7 +12,7 @@
 
 Windows Codex `26.1021.3705.0` 的布局 className 也含同名 CSS 标记，因此定位必须匹配对象属性键及冒号，不能使用首次字符串命中。该构建的共享图标导出可能尚未初始化；仅在绑定值缺失时，沿真实导出和赋值发现其原生 once 初始化器，调用后重新读取实时导出。无法确认初始化契约时停止安装，不能渲染含 undefined 图标的控件。
 
-展开尺寸由原生 `data-expanded-composer` 样式驱动，高度同时考虑窗口、内容容器与原生最大尺寸。会话页沿用原生底边锚定。
+已有 `data-composer-expandable` 的输入区交由原生控制。增强展开时同步 `data-composer-expandable`、`data-composer-expanded` 和旧版展开标记，在自身作用域内伸展输入区，收起和卸载时清理。
 
 Codex 首页的原生任务输入区以 `flex-col justify-end` 锚定底边；通用展开标记会把外层首页 group 改成居中，因此需对这个底部输入区保留 `justify-content:flex-end`，使展开、收起时底边不跳动。Adapter 读取实际存在的原生首页与底部输入区，经典 Chat 和居中的 Work 首页不应用此分支。
 
@@ -35,4 +35,4 @@ rspack 构建（Codex `26.1029.x` 起）复用共享 `codexModuleRegistry`，从
 
 控制台图标使用 Lucide `maximize-2`，MIT 许可随功能附带；编辑器中的图标来自安装中的原生组件。
 
-最近隔离验证：macOS Codex `26.1029.61003` 覆盖长草稿入口、展开/收起、Enter 行为恢复，以及同一 editor、document、selection 身份保持；Windows `26.1021.3705.0` 覆盖 Codex 首页多段草稿。Work、会话页的视觉布局未在这两个构建逐项复核。
+最近隔离验证：macOS Codex 26.1218.42203（build 47485）。Chat 原生展开和收起，Codex 首页六行草稿由增强展开和收起，文本保留。未验证 Work、发送与 Windows。

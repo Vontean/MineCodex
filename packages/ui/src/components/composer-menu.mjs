@@ -7,7 +7,7 @@ export function installComposerMenu(signal, ui) {
       ui.surface(node, "composer-menu");
       ui.layer(node, "floating");
       const rect = body.getBoundingClientRect();
-      const root = anchor.closest("[data-codex-composer-root], [data-chatgpt-composer]");
+      const root = anchor.closest("[data-codex-composer-root], [data-chatgpt-composer], [data-thread-find-composer][data-composer-placement]");
       const nativeSide = anchor.closest("[data-dropdown-overlay-side]")?.getAttribute("data-dropdown-overlay-side");
       // 新会话跟随原生 Add 方向，不能仅凭 home 将 Codex 模式改为向下。
       const below = root?.getAttribute("data-composer-placement") === "home" && nativeSide === "bottom";

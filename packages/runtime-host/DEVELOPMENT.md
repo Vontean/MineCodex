@@ -15,6 +15,8 @@ Codex 或其他功能运行。
 
 注入依赖 high-risk CDP 与私有 DOM，单元测试不能证明真实 Renderer 中的行为。凡是改动注入、原生协议、布局或交互，都在隔离的 Codex 窗口中经 CDP 验收；不在日常窗口验收，也不复用日常 MineCodex 后台的 CDP 连接，避免影响用户正在进行的会话、草稿和数据。
 
+依据 macOS Codex 26.1218.42203（build 47485） 的 CDP 目标列表，主窗口可使用 `app://-/index.html?restoreLastRoute=1`。宿主和探针共用 `isCodexMainTarget`，仅接受该恢复入口和无查询参数的主页面，排除共用入口的辅助窗口。
+
 隔离包含三部分，缺一不算隔离：
 
 - **独立 profile**：用单独的 `--user-data-dir` 启动 Codex，与日常窗口不共享登录态、会话与缓存。
@@ -26,7 +28,9 @@ Codex 或其他功能运行。
 1. 启动独立 Codex（macOS）：
 
    ```bash
-   open -na /Applications/ChatGPT.app --args \
+   export CODEX_HOME="$PROFILE/codex-home"
+   mkdir -p "$CODEX_HOME"
+   open -na /Applications/ChatGPT.app --env CODEX_HOME="$CODEX_HOME" --args \
      --user-data-dir="$PROFILE" \
      --remote-debugging-address=127.0.0.1 \
      --remote-debugging-port=$PORT \

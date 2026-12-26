@@ -32,13 +32,16 @@ test("reads current Codex Project, Chat, and Thread names", async (context) => {
       [projectThreadId]: { projectKind: "local", projectId: "project", cwd: projectRoot },
     },
   }));
+  const index = new ThreadMetadataIndex({ stateDatabasePath, globalStatePath, sessionIndexPath });
+  context.after(() => index.close());
+  await index.refresh();
+
+  assert.equal(index.get(projectThreadId).threadTitle, "Long initial project prompt");
   await writeFile(sessionIndexPath, [
     JSON.stringify({ id: projectThreadId, thread_name: "Add image source labels" }),
     JSON.stringify({ id: chatThreadId, thread_name: "Generate a diagram" }),
   ].join("\n"));
 
-  const index = new ThreadMetadataIndex({ stateDatabasePath, globalStatePath, sessionIndexPath });
-  context.after(() => index.close());
   await index.refresh();
 
   assert.deepEqual(index.get(projectThreadId), {

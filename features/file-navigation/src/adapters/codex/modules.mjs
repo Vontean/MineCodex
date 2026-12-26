@@ -83,7 +83,7 @@ export async function loadFileNavigationModules({read = async url => { const res
 
 
 export function loadRspackFileNavigationModules(registry) {
-  const owner=registry.module(source=>/contextMenuEnabled:[\w$]+,decorationAlignment:/.test(source),'file tree');
+  const owner=registry.module(source=>/contextMenuEnabled:[\w$]+(?:=!0)?,decorationAlignment:/.test(source),'file tree');
   const Tree=registry.value(owner,(value,source)=>typeof value==='function'&&source.includes('initialExpandedPaths:')&&source.includes('onSelectionChange:')&&source.includes('contextMenuEnabled:'),'file tree component');
   const react=registry.sourceOf(Tree).match(/\(0,([\w$]+)\.useState\)/)?.[1];
   if (!react) throw new Error('file-navigation-react-unavailable');

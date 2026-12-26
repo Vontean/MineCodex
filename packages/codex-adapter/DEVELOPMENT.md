@@ -45,7 +45,7 @@ page-script 与独立 Renderer evaluate 都必须显式序列化共享函数，�
 
 `codexModuleStyles` 从原生目标 lazy import 对应的 `__vite__mapDeps` 读取样式依赖。
 它兼容纯 hash CSS，仅加载该模块声明的 CSS，不匹配随机样式文件或执行字符串源码。
-原生语义样式名仍作为旧版本直接路径。账号套餐与额度分别读取有明确语义前缀的查询族，
+原生语义样式名仍作为旧版本直接路径。账号套餐读取有明确语义前缀的查询族，
 不能把精确的旧键当作跨版本契约；账号归属、响应结构和新鲜度由所属 Adapter 校验。
 
 Codex `26.1027.30824` 起 app-initial / app-main 不在预加载列表，部分组件重新拆分或
@@ -86,3 +86,9 @@ Pages 的 Markdown 共享组件要等待其原生 `PageEditorContent` lazy impor
 缺少对应 surface 时输出 `available:null` / `state:not-applicable` 及应打开的页面，
 不将其计为通过或故障；适用页面中的发现或绑定失败仍使检查退出失败。接口加载通过
 仍不代替选择、导航、渲染、下载等实际操作验收。
+
+## 3.0 共享接入点
+
+依据 macOS Codex 26.1218.42203（build 47485） 的隔离窗口和已加载模块。侧栏可由 `data-sidebar-navigation-root` 下的 nav 提供。Chat 主输入框可由 `data-thread-find-composer` 与 placement 标识。Space 各分类共用 `/space`，`spaceSection` 从可见 browse 标签组的 selectedKey 返回当前分类及其搜索框、页头和内容区。分类内的来源切换归各功能，不能替换外层导航。
+
+Rspack 懒加载支持直接返回导出和箭头函数。Markdown Preview 用 CodeMirror、文件类型、保存与草稿回调共同确认。Pages 目录可从 `data-page-outline` 和 Popover 的 Trigger / Content 取得，表格动作按各自模块解析。Source 和 Pages 正文不挂载阅读增强。

@@ -1,3 +1,4 @@
+import {isCodexMainTarget} from '../packages/runtime-host/src/codex-cdp.mjs';
 import {loadRspackMarkdownToc,loadRspackMarkdownTableActions,loadRspackMarkdownRenderer} from '../packages/codex-adapter/src/markdown/rspack.mjs';
 import {createRspackImageModules,declaresRspackExport,discoverImageCardComponent,discoverRspackPreviewBindings} from '../features/images/src/adapters/codex/rspack-modules.mjs';
 // 仅用于独立 Codex profile 的接口加载验收，不触发业务操作。
@@ -22,14 +23,15 @@ import {saveQvDiagram} from '../features/mermaid-diagrams/src/mermaid/export.mjs
 import {createNativeImageModules,discoverImageCanvasComponents,discoverImageActionBinding,discoverFilePreviewComposerBindings} from '../features/images/src/adapters/codex/native-image-modules.mjs';
 const port=Number(process.env.MCX_PROBE_PORT??9233);
 if(!Number.isInteger(port)||port<=0||port>65535||port===9231)throw new Error('Use an isolated Codex CDP port (default 9233), never the daily 9231 port.');
-const targets=await(await fetch(`http://127.0.0.1:${port}/json/list`)).json();const target=targets.find(t=>t.url==='app://-/index.html');
+const targets=await(await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+const target=targets.find(isCodexMainTarget);
 if(!target)throw new Error('No native Codex index target found on the isolated port.');
 const ws=new WebSocket(target.webSocketDebuggerUrl);await new Promise(r=>ws.addEventListener('open',r,{once:true}));
 const run=async()=>{
  const controller=new AbortController(),results={};const timer=setTimeout(()=>controller.abort(),15000);
  const codex=createCodexEnvironment();
  const markdownActive=createMarkdownPreviewAdapter(codex).previews().length>0;
- const imagesActive=[...document.querySelectorAll('[role=tab]')].some(tab=>tab.checkVisibility()&&codex.props(tab,p=>p.variant==='browse'&&Array.isArray(p.tabs)&&(['images','all','folders'].every(key=>p.tabs.some(t=>t.key===key))||['generated','uploaded'].every(key=>p.tabs.some(t=>t.key===key)))));
+ const imagesActive=!!codex.spaceSection("images")||[...document.querySelectorAll('[role=tab]')].some(tab=>tab.checkVisibility()&&codex.props(tab,p=>p.variant==='browse'&&Array.isArray(p.tabs)&&(['images','all','folders'].every(key=>p.tabs.some(t=>t.key===key))||['generated','uploaded'].every(key=>p.tabs.some(t=>t.key===key)))));
  const filesActive=hasNativeFilesAnchor(document);
  const defer=(names,reason)=>{for(const name of names)results[name]={available:null,state:'not-applicable',reason};};
  const probe=async(name,fn)=>{try{const value=await fn();results[name]={available:true,keys:Object.keys(value??{})};return value;}catch(e){results[name]={available:false,reason:String(e.message).slice(0,100)};}};

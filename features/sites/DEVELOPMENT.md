@@ -37,3 +37,7 @@ Codex `26.1029.61003`（macOS Plus）将 Sites 原生 ownership 导航改为 `ow
 原生按钮及动作，只追加 Added by you；不能因缺少 shared 再创建第二个 Owned by you。
 独立 profile 已验证 Added by you 隐藏原生内容、Pinned 交还原生选择、离开页面清理及重入
 只保留一个增强导航。Space 分支与缺少原生 ownership 导航时的既有分支保持不变。
+
+## Space 分类
+
+macOS Codex 26.1218.42203（build 47485） 在 Space → Sites 内单独显示 Sites 和 Added by you，保留外层分类。隔离窗口已切换图集与站点、打开添加窗口。未保存站点或操作远端数据。

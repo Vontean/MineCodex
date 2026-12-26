@@ -52,7 +52,7 @@ Context 优先订阅原生会话的 `latestTokenUsageInfo`，与原生指示器�
 
 - 导出发现：从 `tokenUsageInfo` selector 及其派生的按 thread ID 读取、内部携带 host ID 的 atom family 声明定位导出；旧版直接解构 `latestTokenUsageInfo` 的声明仍可识别。不固定 bundle 哈希或压缩导出名。
 - 模块位置：接口可能位于 `app-initial` 或 `app-shared`。modulepreload 只是加载优化提示，不能作为完整模块清单；通过共享 [Codex Adapter](../../packages/codex-adapter/DEVELOPMENT.md) 沿 `index → app-main → app-initial` 实际加载链定位，不单独维护入口遍历机制。
-- rspack 构建（Codex `26.1029.x` 起使用数字 chunk）：原生上下文 atom 不再以 ESM 导出，当前未接入 `codexModuleRegistry`，因此保留日志口径作为回退，环继续显示与原生同口径的百分比。
-- AppScope 与 store 的读取、订阅接口保持不变；发现失败时保留不可用诊断，AbortSignal 结束后释放订阅。
+- macOS Codex 26.1218.42203（build 47485） 在 Rspack 导出按会话派生的 signal。解析导出 getter 后从 AppScope 取得 signal，直接 get / subscribe。旧版 atom 继续通过 store 订阅。
+- 隔离本地会话已确认订阅建立，没有发送请求或核对实际扣量。切换或卸载取消订阅，接口不可用时保留日志回退。
 
 回归运行 `node --test features/session-status/test/*.test.mjs`，覆盖新旧入口、未预加载的入口链、循环引用、缺失导出、订阅更新与清理。真实桌面百分比与浮窗交互需在隔离窗口另行验收。

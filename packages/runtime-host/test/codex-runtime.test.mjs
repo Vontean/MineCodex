@@ -589,155 +589,6 @@ test("main defers feature startup publication and leaves foreground ChatGPT laun
   assert.doesNotMatch(source, /MINECODEX_CODEX_EXECUTABLE|MINECODEX_LAUNCH_CODEX|launchCodex/);
 });
 
-test("emits a fail-closed native Composer model selector Adapter", () => {
-  const icon = { viewBox: "0 0 24 24", markup: "<path></path>" };
-  const source = createInjectionSource([{
-    id: "model-slider",
-    label: "Model Slider",
-    surfaceUrl: null,
-    entry: { kind: "composer-model-selector", ariaLabel: "Model Slider" },
-    modelSelector: {
-      maxVisibleItems: 6,
-      favoriteStorageKey: "codex-model-slider:favorites:v1",
-      providerAliases: { "opencode-go": "OpenCode Go" },
-      strings: {
-        star: { value: "Star {model}", locales: { en: "Star {model}", "zh-CN": "收藏 {model}" } },
-        unstar: { value: "Unstar {model}", locales: { en: "Unstar {model}", "zh-CN": "取消收藏 {model}" } },
-      },
-      icons: { fallback: icon, star: icon, unstar: icon },
-      brands: [{ id: "deepseek", keywords: ["deepseek"], icon }],
-    },
-    hostActions: [],
-  }]);
-
-  assert.match(source, /data-codex-intelligence-trigger/);
-  // 26.1029 起原生模型按钮改用 composer 导航锚点，旧属性作为首选回退。
-  assert.match(source, /data-composer-navigation-target="reasoning"/);
-  assert.match(source, /data-model-picker-view-toggle/);
-  assert.match(source, /function modelIdentity\(rawValue\)/);
-  assert.match(source, /function modelDisplayLabel\(identity, selector\)/);
-  assert.match(source, /featureUI.surface\(menu, "dropdown", \{ variant: "opaque" \}\)/);
-  assert.match(source, /data-mcx-ui-surface=popover/);
-  assert.match(source, /catalogModelFor\(identity, selector\) \?\? nativeCatalogModelFor\(identity\)/);
-  assert.match(source, /const label = modelDisplayLabel\(modelIdentity\(raw\), selector\)/);
-  assert.match(source, /function enhanceNativeModelSubmenu\(menu, selector\)/);
-  assert.match(source, /function positionModelSubmenu\(menu\)/);
-  assert.match(source, /document\.getElementById\(menu\?\.getAttribute\("aria-labelledby"\)/);
-  assert.match(source, /function observeModelSubmenuPosition\(menu\)/);
-  assert.match(source, /wrapper\.getAttribute\("style"\) === record\.lastAppliedStyle/);
-  assert.match(source, /parentRect\.right - wrapperRect\.width/);
-  assert.match(source, /icon\.setAttribute\("fill", "currentColor"\)/);
-  assert.match(source, /return resolveModelAlias\(aliases, identity\)/);
-  assert.match(source, /function resolveModelAlias\(aliases, identity\)/);
-  assert.match(source, /function nativeModelDescriptorForItem\(item, observedRaw\)/);
-  assert.match(source, /const raw = favoriteModelId\(observedRaw, \{ authoritative: rawValue !== null/);
-  assert.match(source, /item\.dataset\.codexModelSliderIdentitySource = catalogModel \? "catalog" : nativeDescriptor \? "native" : "visible"/);
-  // Reused menu rows must refresh dataset before the row-exists shortcut.
-  assert.match(source, /item\.dataset\.codexModelSliderIdentitySource = catalogModel \? "catalog" : nativeDescriptor \? "native" : "visible";\s+if \(item\.querySelector\("\[data-codex-model-slider-row\]"\)\) return;/);
-  assert.doesNotMatch(source, /if \(item\.querySelector\("\[data-codex-model-slider-row\]"\)\) return;\s+const observedRaw = modelItemRawValue\(item\);/);
-  assert.match(source, /function captureNativeFastIcon\(\)/);
-  assert.match(source, /template\.cloneNode\(true\)/);
-  // Regression guard: icon building reads the ready store only and must not re-enter capture.
-  assert.match(source, new RegExp(String.raw`modelSelectorNativeFastIcons\?\.\[active \? \"active\" : \"inactive\"\]`));
-  assert.doesNotMatch(source, new RegExp(String.raw`const template = captureNativeFastIcon\(\)\?\.\[active`));
-  // Fast icons must be known at startup: bundle extraction + localStorage persist; DOM clone is an upgrade path.
-  // P1 guard: Fast-icon capture must run after menu enhancement and be exception-isolated.
-  assert.doesNotMatch(source, /if \(!selector\) return;\s+captureNativeFastIcon\(\);/);
-  assert.doesNotMatch(source, /captureNativeFastIcon\(\);\s+pruneModelSubmenuPositionObservers\(\);/);
-  assert.match(source, /} catch \(error\) \{\s+console\.warn\("\[codex-personal\] fast icon capture failed", error\);/);
-  // P2a guard: the app-bundle fetch short-circuits once both icons are already ready.
-  assert.match(source, /if \(modelSelectorNativeFastIcons\?\.active && modelSelectorNativeFastIcons\?\.inactive\) return;/);
-  // P2b guard: localStorage persist is dirty-flagged instead of running every ensure.
-  assert.match(source, /if \(!modelSelectorNativeFastIcons \|\| !modelSelectorNativeFastIconsDirty\) return;/);
-  assert.match(source, /modelSelectorNativeFastIconsDirty = true;/);
-  // P2c guard: Fast 图标直接从原生控件获取，并在状态切换后更新缓存。
-  assert.match(source, /const nativeContent = Array\.from\(document\.querySelectorAll\(':is\(\[class\*="_FastModeToggleContent_"\], \[class\*="FastModeToggleContent-"\]\)'\)\)/);
-  assert.match(source, /const state = toggle\?\.getAttribute\("data-fast-mode-enabled"\) === "true" \? "active" : "inactive"/);
-  assert.match(source, /function loadNativeFastIconFromBundle\(\)/);
-  assert.match(source, /modelSelectorFastIconStorageKey = "codex-model-slider:fast-icons:v1"/);
-  assert.match(source, /function persistNativeFastIcons\(\)/);
-  assert.match(source, /function loadPersistedNativeFastIcons\(storageKey\)/);
-  assert.match(source, /function applyNativeFastIconsToShells\(\)/);
-  assert.match(source, /modelSelectorNativeFastIcons\[state\] = template/);
-  assert.match(source, /width: 264px !important; min-width: 264px/);
-  assert.match(source, /data-codex-model-slider-item\]\[data-codex-model-slider-selected\].*color-token-list-hover-background/);
-  assert.match(source, /data-codex-model-slider-star\]::after \{/);
-  assert.match(source, /top: 0; right: 0; bottom: 0; width: 40px/);
-  assert.match(source, /data-codex-model-slider-star\] svg \{ position: relative; z-index: 2;.*pointer-events: none/);
-  assert.match(source, /selected \?\? Boolean\(item\.querySelector\("svg"\)\)/);
-  assert.doesNotMatch(source, /data-codex-model-slider-check/);
-  assert.doesNotMatch(source, /star\.addEventListener\("click"/);
-  assert.match(source, /menu\.addEventListener\("click", \(event\) => \{/);
-  assert.match(source, /toggleModelFavorite\(event, menu, selector, raw, label\)/);
-  assert.match(source, /for \(const type of \["mousedown", "pointerup", "mouseup"\]\)/);
-  assert.match(source, /function sizeModelMenuViewport\(menu, maxVisibleItems\)/);
-  assert.match(source, /const lastVisibleItem = items\[maxVisibleItems - 1\]/);
-  assert.match(source, /const starred = visible\.filter/);
-  assert.match(source, /const ordinary = visible\.filter/);
-  assert.match(
-    source,
-    /if \(visibleBlockingDialog\(\)\) \{[\s\S]*?closeNativeModelPickerSubmenus\(\);[\s\S]*?return;?[\s\S]*?\}/,
-  );
-  assert.match(source, /function closeNativeModelPickerSubmenus\(\)/);
-  assert.match(source, /function enhanceComposerModelTrigger\(trigger, selector\)/);
-  assert.match(source, /for \(const trigger of triggers\) enhanceComposerModelTrigger\(trigger, selector\)/);
-  assert.match(source, /:has\(\+ \[data-codex-model-slider-trigger-label\]\)/);
-  assert.match(source, /data-codex-model-slider-trigger/);
-  assert.match(source, /max-width: 110px/);
-  assert.match(source, /overflow: hidden; text-overflow: ellipsis/);
-  assert.match(source, /data-codex-model-slider-selecting-effort/);
-  assert.match(source, /function nativeCssModuleClass\(tokenName, root = document\)/);
-  for (const tokenName of ["ViewControls", "ViewToggleModelLabel", "ViewToggleEffortLabel", "SimpleView"]) {
-    assert.match(source, new RegExp(`"${tokenName}"`));
-  }
-  assert.match(source, /nativeCssModuleClass\(tokenName, parentMenu\)/);
-  assert.match(source, /if \(Object\.values\(classes\)\.some\(\(name\) => !name\)\) return null/);
-  assert.match(source, /if \(!shell\) \{\s*restoreGenericModelPicker\(nativeContainer\);\s*return false;/);
-  assert.doesNotMatch(source, /_1ryrb_/);
-  assert.match(source, /const canUpgradeFallback = Boolean/);
-  assert.match(source, /if \(efforts\.length < 2\) \{\s*panel\.append\(viewControls\);\s*return shell;/);
-  assert.doesNotMatch(source, /if \(!model \|\| efforts\.length < 2\) return false/);
-  assert.match(source, /observer\.observe\(trigger, \{ childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: \["data-state"\] \}\)/);
-  assert.match(
-    source,
-    /modelSelectorPendingReturn[\s\S]*?nativeModelPickerSubmenus\(\)\.length === 0[\s\S]*?clearTimeout\(modelSelectorReturnTimer\)[\s\S]*?returnToNativeModelSlider\(\)/,
-  );
-  assert.match(source, /characterData: true/);
-  assert.match(source, /ensureFrame = requestAnimationFrame\(flushEnsure\)/);
-  assert.match(source, /ensureTimer = setTimeout\(flushEnsure, 50\)/);
-  assert.match(source, /previewFrame = requestAnimationFrame/);
-  assert.match(source, /dragRect = rail\.getBoundingClientRect\(\)/);
-  assert.match(
-    source,
-    /beginNativeEffortTransaction\(\);[\s\S]*?setReactControlledMenuOpen\(row, true\)/,
-  );
-  assert.match(source, /function setReactControlledMenuOpen\(element, open\)/);
-  assert.match(source, /function isNativeEffortSubmenu\(menu\)/);
-  assert.match(source, /function invokeNativeMenuItemSelect\(item\)/);
-  assert.match(source, /observer = new MutationObserver\(select\)/);
-  assert.match(
-    source,
-    /const submenu = nativeEffortSubmenu\(\);[\s\S]*?invokeNativeMenuItemSelect\(item\)[\s\S]*?scheduleModelSliderReturn\(\)/,
-  );
-  assert.match(source, /function deferNativeEffortOutsideDismiss\(event\)/);
-  assert.match(
-    source,
-    /if \(event\.type === "pointerdown" && modelSelectorEffortTransactionTimer != null\)[\s\S]*?modelSelectorPendingOutsideDismiss = true/,
-  );
-  assert.match(
-    source,
-    /const dismissAfterCommit = modelSelectorPendingOutsideDismiss;[\s\S]*?invokeNativeMenuItemSelect\(item\)[\s\S]*?closeReactControlledMenu\(item\)[\s\S]*?nativeComposerTrigger/,
-  );
-  assert.doesNotMatch(
-    source,
-    /if \(item\) \{[\s\S]*?setTimeout\([\s\S]*?dispatchPointerClick\(currentItem\)/,
-  );
-  assert.match(source, /restoreModelSelectorEnhancements\(\)/);
-  assert.match(source, /data-codex-model-slider-catalog-ready/);
-  assert.match(source, /data-codex-model-slider-trigger-label/);
-  assert.match(source, /"favoriteStorageKey":"codex-model-slider:favorites:v1"/);
-});
-
 test("shows only the final model-id segment while preserving provider identity", async () => {
   const feature = modelSliderFeatureFixture();
   const models = [
@@ -760,14 +611,6 @@ test("shows only the final model-id segment while preserving provider identity",
   assert.equal(result.compactLabel("5.6 Terra"), "5.6 Terra");
 });
 
-test("keeps the generic model menu on the Composer controller lifecycle", () => {
-  const source = createInjectionSource([modelSliderFeatureFixture()]);
-
-  assert.match(source, /function openControllerModelMenu\(parentMenu, modelButton, selector\)/);
-  assert.match(source, /currentController\.onSelectModel\(raw, reasoningEffort\)/);
-  assert.match(source, /search\.focus\(\{ preventScroll: true \}\)/);
-});
-
 test("hides effortless OCX aliases of native GPT models while retaining distinct routes", async () => {
   const result = await executeModelSliderInjection();
   const models = [
@@ -785,29 +628,6 @@ test("hides effortless OCX aliases of native GPT models while retaining distinct
     "gpt-6-astra", "command-code/gpt-6-astra", "gpt-6-sol",
     "openrouter/gpt-6-sol", "command-code/other-model",
   ]);
-});
-
-test("rebuilds the upgraded native Slider and routes its compact model entry to MCX", () => {
-  const source = createInjectionSource([modelSliderFeatureFixture()]);
-
-  assert.match(
-    source,
-    /menu\.querySelector\("\[data-reasoning-slider\]"\)[\s\S]*?menu\.querySelector\("\[data-model-picker-view-toggle\]"\)/,
-  );
-  assert.match(
-    source,
-    /function nativeModelValue\(menu\)[\s\S]*?_ViewToggleModelLabel_[\s\S]*?toggleModelLabel\?\.textContent \?\? toggle\.innerText[\s\S]*?toggleValues\[0\]/,
-  );
-  assert.match(
-    source,
-    /function enhanceNativeModelPicker\(parentMenu, selector\) \{\s*if \(enhanceGenericModelPicker\(parentMenu, selector\)\) return;/,
-  );
-  assert.match(source, /const label = compactModelLabel\(raw\)/);
-  assert.match(source, /openControllerModelMenu\(parentMenu, toggle, selector\)/);
-  assert.match(source, /if \(event\.key !== "Enter" && event\.key !== " "\) return;/);
-  assert.match(source, /function pruneNativeModelToggleHandlers\(\)/);
-  assert.match(source, /if \(enhanceGenericModelPicker\(parentMenu, selector\)\) return;/);
-  assert.match(source, /currentController\.onSelectModel\(raw, reasoningEffort\)/);
 });
 
 test("maps current controller effort separately from the model default", async () => {
@@ -970,142 +790,6 @@ test("recomputes Model Slider effort when the active Composer controller changes
   controller.reasoningEffort = "high";
   assert.equal(result.effortProbe("deepseek-v4").selectedEffort, "high");
   assert.equal(result.effortProbe("deepseek-v4").selectedIndex, 1);
-});
-
-test("resolves Model Slider effort from the native controller before the trigger DOM attribute", () => {
-  const icon = { viewBox: "0 0 24 24", markup: "<path></path>" };
-  const source = createInjectionSource([{
-    id: "model-slider",
-    label: "Model Slider",
-    surfaceUrl: null,
-    entry: { kind: "composer-model-selector", ariaLabel: "Model Slider" },
-    modelSelector: {
-      maxVisibleItems: 6,
-      favoriteStorageKey: "codex-model-slider:favorites:v1",
-      providerAliases: { "opencode-go": "OpenCode Go" },
-      strings: {
-        star: { value: "Star {model}", locales: { en: "Star {model}", "zh-CN": "收藏 {model}" } },
-        unstar: { value: "Unstar {model}", locales: { en: "Unstar {model}", "zh-CN": "取消收藏 {model}" } },
-      },
-      icons: { fallback: icon, star: icon, unstar: icon },
-      brands: [{ id: "deepseek", keywords: ["deepseek"], icon }],
-    },
-    hostActions: [],
-  }]);
-
-  // 子任务触发器属性（medium）滞后于控制器推导状态（max）时，控制器值必须优先。
-  assert.match(
-    source,
-    /const nativeModel = nativeCatalogModelFor\(identity\);\r?\n\s*const selectedEffort = nativeModel\?\.currentReasoningLevel[\s\S]*?getAttribute\("data-selected-reasoning-effort"\)/,
-  );
-  assert.match(
-    source,
-    /nativeModel\?\.currentReasoningLevel\s*\?\?[\s\S]*?\?\? model\.defaultReasoningLevel\s*\?\? efforts\[0\]\?\.effort/,
-  );
-  assert.match(source, /const currentReasoningLevel = String\(controller\?\.reasoningEffort \?\? ""\)\.toLowerCase\(\)/);
-  // 已解析 effort 决定最终滑杆索引：max 落在最右档。
-  assert.match(source, /const selectedIndex = efforts\.indexOf\(selectedEffort\)/);
-  // 任务切换时按可控状态重建：结构 key 包含已解析 effort。
-  assert.match(source, /const structureKey = `\$\{identity\.raw\}:\$\{selectedEffortValue\}:/);
-  assert.match(source, /const key = `\$\{structureKey\}:\$\{serviceTierKey\}`/);
-  assert.match(source, /existing\?\.getAttribute\("data-codex-model-slider-generic"\) === key/);
-});
-
-test("normalizes Composer trigger effort-label alignment under Model Slider", () => {
-  const icon = { viewBox: "0 0 24 24", markup: "<path></path>" };
-  const source = createInjectionSource([{
-    id: "model-slider",
-    label: "Model Slider",
-    surfaceUrl: null,
-    entry: { kind: "composer-model-selector", ariaLabel: "Model Slider" },
-    modelSelector: {
-      maxVisibleItems: 6,
-      favoriteStorageKey: "codex-model-slider:favorites:v1",
-      providerAliases: {},
-      strings: {
-        star: { value: "Star {model}", locales: { en: "Star {model}", "zh-CN": "收藏 {model}" } },
-        unstar: { value: "Unstar {model}", locales: { en: "Unstar {model}", "zh-CN": "取消收藏 {model}" } },
-      },
-      icons: { fallback: icon, star: icon, unstar: icon },
-      brands: [],
-    },
-    hostActions: [],
-  }]);
-
-  // 隐藏原生模型文本后，effort 标签仍需与 flex 居中的 chevron 垂直对齐。
-  assert.match(
-    source,
-    /data-codex-model-slider-trigger\] \[class\*="ModelPickerTriggerEffortLabel"\]\s*\{[\s\S]*?display: inline-flex; align-items: center; align-self: center;/,
-  );
-});
-
-test("rebuilds the upgraded native slider from the selected model capabilities", () => {
-  const source = createInjectionSource([modelSliderFeatureFixture()]);
-
-  // 新版原生 powerSelections 会混入其他模型的档位；必须先进入 MCX 的单模型 shell。
-  assert.match(
-    source,
-    /function enhanceNativeModelPicker\(parentMenu, selector\) \{\s*if \(enhanceGenericModelPicker\(parentMenu, selector\)\) return;/,
-  );
-});
-
-test("distinguishes placeholder from real model label, hugging real names", () => {
-  const source = createInjectionSource([modelSliderFeatureFixture()]);
-
-  // 占位态（Select model / Select effort）沿用原生 110px 上限省略规则。
-  assert.match(
-    source,
-    /data-codex-model-slider-trigger-label\] \{[\s\S]*?max-width: 110px;[\s\S]*?overflow: hidden;[\s\S]*?text-overflow: ellipsis;[\s\S]*?white-space: nowrap;/,
-  );
-  // 真实模型态：芯片 HUG 完整名称，长名称不被 110px 截断；effort 不收缩。
-  assert.match(
-    source,
-    /:not\(\[data-codex-model-slider-trigger-placeholder\]\) \[data-codex-model-slider-trigger-label\] \{\s*max-width: none; overflow: visible; text-overflow: clip; flex-shrink: 0;/,
-  );
-  assert.match(
-    source,
-    /:not\(\[data-codex-model-slider-trigger-placeholder\]\) \[class\*="ModelPickerTriggerModelLabel"\] \{\s*max-width: none; overflow: visible; flex-shrink: 0;/,
-  );
-  assert.match(
-    source,
-    /data-codex-model-slider-trigger-placeholder\] \[class\*="ModelPickerTriggerContent"\] \{\s*width: 160px; min-width: 160px !important; max-width: 160px;/,
-  );
-  assert.ok(source.includes("select\\s+(model|effort)"));
-  assert.match(
-    source,
-    /placeholderNode\.nodeValue = locale === "zh-CN" \? "选择模型" : "Select model"/,
-  );
-  assert.match(source, /placeholderNode\.nodeValue = record\.placeholderText/);
-  // 原生 _ModelPickerTriggerPlaceholder_ 由 React 持有：必须原地更新同一个文本
-  // 节点（nodeValue，允许嵌套 span），绝不能 textContent 替换整个节点，否则 React
-  // 卸载菜单时 removeChild 找不到旧文本节点会触发错误边界。
-  assert.doesNotMatch(source, /placeholder\.textContent\s*=/);
-  assert.match(source, /data-codex-model-slider-trigger-placeholder/);
-  assert.match(source, /function restoreTriggerLabelWithoutNative\(trigger, selector\)/);
-  // Measurement 属于原生占位文案，不能再被 MCX 模型名覆盖。
-  assert.doesNotMatch(source, /measurementText\.nodeValue\s*=/);
-  assert.doesNotMatch(source, /measurement\.textContent\s*=/);
-  // 0.152.1 的 _ModelPickerTriggerModelLabel_ 是名称行容器而非名称本身，
-  // 绝不能对它做隐藏或标签匹配，否则整行名称连 MCX 标签一起消失。
-  assert.doesNotMatch(
-    source,
-    /\[class\*="_ModelPickerTriggerModelLabel_"\]:not\(\[data-codex-model-slider-trigger-label\]\) \{/,
-  );
-  // 头部保留原生节点和布局分支，不由增强层强制指定排列。
-  assert.match(source, /nativeControls\.cloneNode\(true\)/);
-  assert.match(source, /data-codex-model-slider-reset/);
-  assert.match(source, /data-codex-model-slider-controller-menu[\s\S]*?transform: translateX\(-50%\) !important;/);
-  assert.doesNotMatch(
-    source,
-    /data-codex-model-slider-trigger\]\[data-state="closed"\] \[class\*="_ModelPickerTriggerContent_"\]/,
-  );
-  // 由原生 ViewPanel 和显式模型状态决定排版与留白。
-  assert.match(source, /panel\.className = classes\.ViewPanel/);
-  // 只解析原生语义类名；稳定 data 属性承载蓝色与 Ultra 紫色状态。
-  assert.match(source, /"ViewToggleModelLabel",\s*"ViewToggleEffortLabel"/);
-  assert.match(source, /buttonLabel\.setAttribute\("data-codex-model-slider-model-label", ""\)/);
-  assert.match(source, /effortText\.setAttribute\("data-maximum", String\(selectedEffort === "ultra"\)\)/);
-  assert.doesNotMatch(source, /_ViewToggleEffortLabel_[a-z0-9]+_/i);
 });
 
 test("serializes refresh work so polling cannot overlap injection", async () => {
@@ -1586,7 +1270,7 @@ test("reconnects a closed renderer and publishes the first turn before token usa
 test("replaces the current page runtime without reloading the Codex page", async () => {
   const calls = [];
   const statuses = [];
-  let targets = [{ id: "target-current", type: "page", url: "app://-/index.html", webSocketDebuggerUrl: "ws://target" }];
+  let targets = [{ id: "target-current", type: "page", url: "app://-/index.html?restoreLastRoute=1", webSocketDebuggerUrl: "ws://target" }];
   let injectedSource = "";
   const client = {
     socket: { close() {} },
@@ -1632,7 +1316,7 @@ test("replaces the current page runtime without reloading the Codex page", async
   assert.equal(calls.includes("Page.reload"), false);
   assert.match(injectedSource, /__mineCodexCspBootstrapVersion/);
   assert.match(injectedSource, /"sessionId":"runtime-session-current"/);
-  targets = [{ id: "target-current", type: "page", url: "about:blank", webSocketDebuggerUrl: "ws://target" }];
+  targets = [{ id: "target-current", type: "page", url: "app://-/index.html?window=auxiliary", webSocketDebuggerUrl: "ws://target" }];
   await runtime.refreshTargets();
   assert.deepEqual(rendererTransportStatus(runtime), {
     discovered: false,

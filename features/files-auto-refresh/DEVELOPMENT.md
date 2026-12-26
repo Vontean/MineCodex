@@ -31,4 +31,4 @@ node --test features/files-auto-refresh/test/*.test.mjs
 
 关联需求：[GitHub issue #29](https://github.com/Vontean/MineCodex/issues/29)。
 
-最近隔离验证：macOS Codex `26.1029.61003`，新增、重命名、删除临时文件后原生数据与文件行均自动同步。观察文件行应使用完整 `data-item-path`，不能用会截断文件名的显示文字判断同步失败。
+最近隔离验证：macOS Codex 26.1218.42203（build 47485）。原版文件树未主动显示外部新增文件。启用后新增、改名和删除均同步到文件行。未覆盖远程工作区。

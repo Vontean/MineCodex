@@ -1190,6 +1190,10 @@ export function installModelSlider(signal, { feature, ui, createIcon, requestRef
       item.className = "no-drag outline-hidden rounded-lg px-[var(--padding-row-x)] py-[var(--padding-row-y)] text-sm text-default group hover:bg-primary-ghost-hover focus:bg-primary-ghost-hover cursor-interaction flex flex-col";
       item.setAttribute("role", "menuitem");
       item.setAttribute("tabindex", "-1");
+      if (model.disabled) {
+        item.setAttribute("aria-disabled", "true");
+        item.classList.add("opacity-50");
+      }
       item.id = `mcx-model-result-${index}`;
       enhanceModelItem(item, menu, selector, index, {
         rawValue: String(model.model),
@@ -1205,6 +1209,7 @@ export function installModelSlider(signal, { feature, ui, createIcon, requestRef
     empty.textContent = selector.strings.noResults;
     empty.hidden = true;
     content.append(empty);
+    const selectable = item => item.style.display !== "none" && item.getAttribute("aria-disabled") !== "true";
     let keyboardItem = null;
     const resetKeyboard = () => {
       keyboardItem?.removeAttribute("data-codex-model-slider-keyboard");
@@ -1246,7 +1251,7 @@ export function installModelSlider(signal, { feature, ui, createIcon, requestRef
         modelButton.focus();
       } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
         event.preventDefault();
-        const visible = modelMenuItems(menu).filter((item) => item.style.display !== "none");
+        const visible = modelMenuItems(menu).filter(selectable);
         if (!visible.length) return;
         const current = visible.indexOf(keyboardItem);
         const index = current < 0 ? (event.key === "ArrowDown" ? 0 : visible.length - 1)
@@ -1261,7 +1266,7 @@ export function installModelSlider(signal, { feature, ui, createIcon, requestRef
         else if (bottom > menu.scrollTop) menu.scrollTop = bottom;
       } else if (event.key === "Enter") {
         event.preventDefault();
-        (keyboardItem ?? modelMenuItems(menu).find((item) => item.style.display !== "none"))?.click();
+        (keyboardItem ?? modelMenuItems(menu).find(selectable))?.click();
       }
     });
     menu.addEventListener("click", (event) => {
@@ -1277,7 +1282,7 @@ export function installModelSlider(signal, { feature, ui, createIcon, requestRef
       const currentController = nativeComposerModelController();
       const raw = item.dataset.codexModelSliderRaw;
       const model = currentController?.models?.find((candidate) => String(candidate.model) === raw);
-      if (!model || typeof currentController.onSelectModel !== "function") return;
+      if (!model || model.disabled || typeof currentController.onSelectModel !== "function") return;
       const reasoningEffort = controllerModelReasoningEffort(currentController, model);
       currentController.onSelectModel(raw, reasoningEffort);
       closeControllerModelMenu();
@@ -2125,7 +2130,9 @@ export function installModelSlider(signal, { feature, ui, createIcon, requestRef
   }
 
   function enhanceNativeModelPicker(parentMenu, selector) {
-    if (enhanceGenericModelPicker(parentMenu, selector)) return;
+    // 原生滑杆拥有真实档位和额度警告，目录推导只用于无滑杆的模型。
+    const nativePower = parentMenu.querySelector('[data-model-picker-power-slider] [role="slider"]');
+    if (!nativePower && enhanceGenericModelPicker(parentMenu, selector)) return;
     parentMenu.setAttribute("data-codex-model-slider-opening-ready", "");
     parentMenu.style.removeProperty("visibility");
     const toggle = parentMenu.querySelector("[data-model-picker-view-toggle]");

@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 
+import { isCodexMainTarget } from "../src/codex-cdp.mjs";
+
 const port = Number(process.argv[2] ?? 9231);
 
 async function findMainTarget() {
   const targets = await fetch(`http://127.0.0.1:${port}/json/list`).then((response) => response.json());
-  return targets.find((target) => target.type === "page" && target.url === "app://-/index.html");
+  return targets.find(isCodexMainTarget);
 }
 
 async function connect(webSocketUrl) {

@@ -21,6 +21,14 @@ function router() {
 }
 function pageInfo() {
   if (applicability() !== "applicable") return null;
+  const space=codex.spaceSection?.("sites");
+  if (space) {
+    const {header,content,shell,search}=space;
+    const create=header.querySelector('input[type=file] ~ button[aria-haspopup=menu]');
+    const list=content.querySelector('[data-testid="sites-table"],[data-testid="sites-grid"]');
+    return {page:shell,input:search,content,list,grid:list?.dataset.testid==="sites-grid",shared:false,
+      create,separateSources:true,ownershipTabs:null,header,accountKey:account.read().key};
+  }
   const plus=account.read().planType === "plus";
   const input = [...document.querySelectorAll("input")].find(e => visible(e) && /Search sites|搜索站点|搜尋網站/.test(e.placeholder));
   if (!input) return null;
@@ -36,7 +44,7 @@ function pageInfo() {
   const shared = ownership ? ownership.selectedKey === "shared" : native ? !!native.shared : [...page.querySelectorAll("button[aria-pressed=true]")].some(b => /Shared with you|与你共享|與你共用/.test(b.textContent));
   const create = [...(plus ? page : page.firstElementChild).querySelectorAll("button")].find(b => visible(b) && (plus ? /^(Create Site|创建站点|创建新站点|建立網站)$/ : /^(New|新建|新增)$/).test(b.textContent.trim()) && !b.hasAttribute(owned));
   codex.report("sites-page",true);
-  return { page, input, content, list, grid, shared, create, plus, ownershipTabs:plus?(ownershipTabs??null):null, accountKey:account.read().key, empty: list ? null : [...content.children].findLast(e => !e.hasAttribute(owned)) };
+  return { page, input, content, list, grid, shared, create, separateSources:plus, ownershipTabs:plus?(ownershipTabs??null):null, accountKey:account.read().key, empty: list ? null : [...content.children].findLast(e => !e.hasAttribute(owned)) };
 }
 function mountOwnership(page,onSelect) {
   const tabs=page.ownershipTabs,original=tabs?[...tabs.querySelectorAll('[role="tab"]')]:[];
@@ -47,13 +55,13 @@ function mountOwnership(page,onSelect) {
     node.className="flex min-w-0 items-center gap-1 hide-scrollbar overflow-x-auto overflow-y-hidden";
     node.setAttribute("role","tablist");node.setAttribute("aria-label",text("Site views","站点视图"));
     const native=document.createElement("button");native.type="button";native.setAttribute("role","tab");native.setAttribute("aria-selected","true");
-    native.textContent=text("Owned by you","你拥有的");
+    native.textContent=page.header?text("Sites","站点"):text("Owned by you","你拥有的");
     native.className="cursor-interaction items-center text-sm select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0 flex h-9 min-w-0 rounded-full border border-transparent px-4 py-0 font-medium ring-inset bg-primary-ghost-hover text-default";
-    native.onclick=()=>{const r=router(),location=r.state.location,search=new URLSearchParams(location.search);search.delete("view");search.delete("search");r.navigate({pathname:location.pathname,search:search.size?`?${search}`:""},{state:location.state});};
+    native.onclick=()=>{if(page.header)return;const r=router(),location=r.state.location,search=new URLSearchParams(location.search);search.delete("view");search.delete("search");r.navigate({pathname:location.pathname,search:search.size?`?${search}`:""},{state:location.state});};
     original.push(native);
-    wrapper=page.content.cloneNode(false);
+    wrapper=page.header?document.createElement("div"):page.content.cloneNode(false);
     wrapper.classList.remove("min-h-0","flex-1","flex-col","pb-4","bg-surface");wrapper.classList.add("min-h-15","items-center");
-    wrapper.setAttribute(owned,"ownership-wrapper");wrapper.append(node);page.content.before(wrapper);
+    wrapper.setAttribute(owned,"ownership-wrapper");wrapper.append(node);if(page.header)page.header.firstElementChild.append(wrapper);else page.content.before(wrapper);
   }
   const buttons=original.map(button=>button.cloneNode(true));
   let selected="native";
@@ -84,9 +92,10 @@ function mountOwnership(page,onSelect) {
 function applicability() {
   const current=account.read(),path=router()?.state?.location?.pathname;
   if (!path || current.status !== "available") return "unknown";
+  if (path === "/space") return codex.spaceSection("sites") ? "applicable" : "not-applicable";
   return path === (current.planType === "plus" ? "/sites" : "/space/sites") ? "applicable" : "not-applicable";
 }
-function isSitesPath() { return ["/sites","/space/sites"].includes(router()?.state?.location?.pathname); }
+function isSitesPath() { return Boolean(codex.spaceSection?.("sites")) || ["/sites","/space/sites"].includes(router()?.state?.location?.pathname); }
 function browserMenu() {
   for (const menu of document.querySelectorAll('[role="menu"]')) {
     if (!visible(menu)) continue;
@@ -141,6 +150,7 @@ function templates(page) {
   if (create) {
     const template = page.page.querySelector('button[data-size="lg"][data-color="secondary"]') || create;
     if (template) { nativeButton = template.className; nativeInner = template.firstElementChild?.className || ""; }
+    if(page.header) {nativeInner="inline-flex items-center gap-1";nativeButton="inline-flex items-center rounded-full border border-default h-8 px-4 text-sm font-medium hover:bg-primary-ghost-hover";}
     nativePlus = create.querySelector("svg")?.cloneNode(true);
     // New 的图标在桌面端隐藏，克隆后只保留图标自身样式。
     nativePlus?.classList.remove("hidden", "browser:max-md:block");

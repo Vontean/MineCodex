@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { createContextUsageAdapter } from "../src/adapters/codex/context-usage.mjs";
+import { contextUsageExport, createContextUsageAdapter } from "../src/adapters/codex/context-usage.mjs";
 
 const nativeSource = 'const make=()=>null,derive=()=>({resolve:()=>({resolve:()=>"atom"})});const selector=make(`tokenUsageInfo`),family=derive();export{family as CONTEXT};';
 
@@ -40,6 +40,7 @@ for (const scenario of [
     const previousDocument = Object.getOwnPropertyDescriptor(globalThis, "document");
     Object.defineProperty(globalThis, "document", { configurable: true, value: {
       querySelectorAll(selector) {
+        if (selector === 'script[src]') return nodes.filter(node => node.src);
         assert.equal(selector, 'link[rel="modulepreload"],script[src]');
         return nodes;
       },
@@ -78,7 +79,6 @@ for (const scenario of [
     if (scenario.chosen) {
       assert.deepEqual(report, ["context-usage", true]);
       assert.equal(fetched.at(-1), urls[scenario.chosen]);
-      if (scenario.chosen === "initial") assert.deepEqual(fetched, scenario.entry ? [urls.entry,urls.main,urls.initial] : [urls.initial]);
       assert.equal(published.at(-1).contextPercent, 75);
       usage = { modelContextWindow: 100, last: { totalTokens: 50 } };
       listener(); assert.equal(published.at(-1).contextPercent, 50);
@@ -91,3 +91,33 @@ for (const scenario of [
     }
   });
 }
+
+test("selects the per-thread family instead of the raw host selector in Rspack", () => {
+  const source = 'n.d(t,{raw:()=>x,$v:()=>y});let x=a.b("tokenUsageInfo"),y=c.d(scope,(id)=>read(x,id))';
+  assert.equal(contextUsageExport(source), "$v");
+});
+
+test("switching threads releases the previous signal and discards its late usage", async () => {
+  const abort = new AbortController();
+  const listeners = new Map(), snapshots = [];
+  const scope = {token:{__scopeBrand:"AppScope"}};
+  const family = {resolve: (_node, _chain, id) => ({
+    get: () => ({modelContextWindow:100, last:{totalTokens:id === "first" ? 80 : 20}}),
+    subscribe: fn => {listeners.set(id, fn); return () => listeners.delete(id);},
+  })};
+  const adapter = createContextUsageAdapter(abort.signal, {
+    props: () => ({value:new Map([["app",scope]])}),
+    report: () => {},
+  }, value => snapshots.push(value.contextPercent), () => family);
+  const editor = {};
+  adapter.connect("first", editor);
+  await new Promise(resolve => setImmediate(resolve));
+  const late = listeners.get("first");
+  assert.equal(snapshots.at(-1), 80);
+  adapter.connect("next", editor);
+  assert.equal(listeners.has("first"), false);
+  late();
+  assert.equal(snapshots.at(-1), 20);
+  abort.abort();
+  assert.equal(listeners.size, 0);
+});

@@ -1,3 +1,8 @@
+// 只允许主窗口和原生的恢复入口，排除共用 index.html 的辅助窗口。
+export function isCodexMainTarget({ type, url }) {
+  return type === "page" && (url === "app://-/index.html" || url === "app://-/index.html?restoreLastRoute=1");
+}
+
 // CDP (Chrome DevTools Protocol) 客户端：WebSocket 连接、表达式求值与进程等待。
 // 与注入内容无关；CodexRuntime 通过这里的 connectClient 与 Codex Renderer 通信。
 export async function connect(url, { timeoutMs = 10_000 } = {}) {

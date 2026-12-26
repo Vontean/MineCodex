@@ -57,9 +57,16 @@ export async function loadRspackMarkdownRichText(native) {
   const registry=native.rspack;
   const code=registry.module(source=>source.includes('CodeSnippet:()=>')&&source.includes('renderSvgAsImage:'),'code content renderer');
   const CodeSnippet=registry.exports(code).CodeSnippet;
-  const editor=registry.module(source=>source.includes('currentFilePath:')&&source.includes('renderToString')&&source.includes('katex:'),'Markdown formula renderer');
-  const math=await registry.lazy(editor,'katex');
-  const katex=registry.exports(math).katex;
+  const legacy=registry.entries.find(entry=>entry.source.includes('currentFilePath:')&&entry.source.includes('renderToString')&&entry.source.includes('katex:'));
+  let katex;
+  if (legacy) {
+    katex=registry.exports(await registry.lazy(legacy,'katex')).katex;
+  } else {
+    const math=registry.module(source=>source.includes('calculateMathMLDimensions')&&source.includes('.renderToString('),'MathML renderer');
+    const source=math.source.match(/\{default:([\w$]+)\}=await [\w$]+\.e\(\d+\)\.then\(\(\)=>[\w$]+\("[^"]+"\)\)[^;]*;.{0,600}?\1\.renderToString\(/)?.[0];
+    if(!source)throw new Error('native-katex-unavailable');
+    katex=registry.exports(await registry.lazy({source},'default')).default;
+  }
   if(typeof CodeSnippet!=='function'||typeof katex?.renderToString!=='function')throw new Error('native-rich-text-modules-unavailable');
   return {...native,CodeSnippet,katex};
 }

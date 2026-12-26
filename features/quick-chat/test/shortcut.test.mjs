@@ -33,7 +33,7 @@ function fixture({platform='MacIntel',mode='codex',workModeAccess=null,native=fa
   const restoreButton={checkVisibility:()=>true,click:()=>{minimized=false;restored.push('restore')}};
   const floating={isMinimized:true,...(unifiedDocking===null?{}:{unifiedDocking}),onMinimizedChange:value=>{assert.equal(value,true);minimized=value;restored.push('minimize')},onPresentationChange:()=>{}};
   if(currentDocking){delete floating.unifiedDocking;floating.dockThreadKey='chatgpt:fixture';floating.renderMenu=()=>{};}
-  const restoreProps={size:'composer',uniform:true,onClick:()=>{},onKeyDown:()=>{},onPointerDown:()=>{},onPointerEnter:()=>{}};
+  const restoreProps={size:'composer',uniform:true,onClick:()=>{},onKeyDown:()=>{},onPointerEnter:()=>{}};
   const scope={get:()=>{},set:()=>{},scope:{__scopeBrand:'AppScope'}};
   const fiber={memoizedState:{memoizedState:{current:scopeAvailable?scope:null}}};
   globalThis.document={documentElement:{},querySelectorAll:selector=>(selector==='link[rel="modulepreload"],script[src]'||selector==='script[src]')?(assetReady?[{src:assetUrl},...extraScripts]:[]):selector==='button'?(minimized?[restoreButton]:[]):selector==='[data-floating-chat-surface]'?(active?[surface]:[]):selector==='button[aria-haspopup="menu"]'?(pickerMounted?[button]:[]):stableAnchor?[surface]:[],addEventListener:(name,fn)=>listeners.add(fn),removeEventListener:(name,fn)=>listeners.delete(fn)};
@@ -70,7 +70,7 @@ test('cold rspack registry falls back to the native entry import until lifecycle
   globalThis.MutationObserver=class {constructor(){} observe(){} disconnect(){}};
   const runtimeUrl=pathToFileURL(join(dir,'runtime-123.js')).href;
   const entryUrl=pathToFileURL(join(dir,'app-initial-123.js')).href;
-  const runtimeSource=`const catalog=function catalog(){/* {id:"temporaryChat",titleIntlId: */};const lifecycle=function lifecycle(){/* has-opened-quick-chat-v1 chatgpt.quick-chat */};const runtime=()=>{};runtime.m={catalog,lifecycle};runtime.c={};export{runtime as __webpack_require__};`;
+  const runtimeSource=`const catalog=function catalog(){return [{id:"newTask",titleIntlId:"codex.command.newThread"},{id:"temporaryChat",titleIntlId:"codex.command.temporaryChat"}]};const lifecycle=function lifecycle(){/* has-opened-quick-chat-v1 chatgpt.quick-chat */};const runtime=()=>{};runtime.m={catalog,lifecycle};runtime.c={};export{runtime as __webpack_require__};`;
   const entrySource='const opened={};function opener(s,opts={}){if(!s.get(cap,{name:`chatgpt.quick-chat`}).isCapable)return;let current=s.get(session),page=s.get(pageSession);if(page!=null)return;if(current==null){newChat(s,opts);return}s.get(opened)||(restore(s))}function newChat(){}export{opener as opener,newChat as creator,opened as opened};';
   await writeFile(join(dir,'runtime-123.js'),runtimeSource);await writeFile(join(dir,'app-initial-123.js'),entrySource+'"./app-shared-123.js"');await writeFile(join(dir,'app-shared-123.js'),'const commands=[{id:`newTask`,titleIntlId:`codex.command.newThread`},{id:`temporaryChat`,titleIntlId:`codex.command.temporaryChat`}];');
   globalThis.fetch=async resource=>({text:async()=>readFile(fileURLToPath(resource),'utf8'),ok:true});

@@ -227,7 +227,7 @@ function reconcile() {
     currentPage = page.page; currentAccount=page.accountKey; rowSignature = "";
     if (Date.now() - refreshAt > 1500) refresh().catch(e => notice(e.message));
   }
-  if (page.plus && (!ownership || ownership.tabs !== page.ownershipTabs || !ownership.node.isConnected)) {
+  if (page.separateSources && (!ownership || ownership.tabs !== page.ownershipTabs || !ownership.node.isConnected)) {
     const added=ownership?.selection()==="added";
     restoreOwnership();ownership=nativeSites.mountOwnership(page,()=>{restoreNativeContent();rowSignature="";schedule();});
     if (added) ownership.selectAdded();

@@ -22,11 +22,13 @@ test('native long-draft criteria include multiline and wrapped text, but exclude
 test('Chat is left native; task composers are excluded in floating, hidden and panel surfaces',t=>{
   const previous=globalThis.document;t.after(()=>{globalThis.document=previous;});
   let task=true,work=false,excluded=false,visible=true;
-  const root={hasAttribute:()=>task,getAttribute:()=>'thread'},body={},controller={view:{},getEnterBehavior(){},setEnterBehavior(){}};
+  const root={hasAttribute:()=>task,getAttribute:()=>'thread'},body=node(),controller={view:{},getEnterBehavior(){},setEnterBehavior(){}};
   const editable={isConnected:true,checkVisibility:()=>visible,closest:selector=>selector.startsWith('[data-codex')?root:selector==='[data-composer-body]'?body:excluded?{}:null};controller.view.dom=editable;
   globalThis.document={querySelectorAll:()=>[editable]};
   const adapter=createComposerExpandAdapter({props:(_,predicate)=>[{isWorkConversation:work},{composerController:controller}].find(predicate)});
-  assert.equal(adapter.all().length,1);task=false;assert.equal(adapter.all().length,0);
+  assert.equal(adapter.all().length,1);
+  body.setAttribute('data-composer-expandable','');assert.equal(adapter.all().length,0);
+  body.removeAttribute('data-composer-expandable');task=false;assert.equal(adapter.all().length,0);
   work=true;assert.equal(adapter.all().length,1);excluded=true;assert.equal(adapter.all().length,0);
   excluded=false;visible=false;assert.equal(adapter.all().length,0);
 });
@@ -103,7 +105,8 @@ test('Work and Codex home select different anchors despite sharing the same comp
   const slot={parentElement:layout,classList:{contains:name=>name==='flex-col'||(!work&&name==='justify-end')},contains:()=>true};
   const hero={querySelector:()=>null,parentElement:{children:[]}};hero.parentElement.children=[hero,slot];
   const root={parentElement:slot,hasAttribute:()=>true,getAttribute:()=> 'home',closest:()=>layout};
-  const editable={isConnected:true,checkVisibility:()=>true,closest:selector=>selector.startsWith('[data-codex')?root:selector==='[data-composer-body]'?{}:null};
+  const body=node();
+  const editable={isConnected:true,checkVisibility:()=>true,closest:selector=>selector.startsWith('[data-codex')?root:selector==='[data-composer-body]'?body:null};
   const controller={view:{dom:editable},getEnterBehavior(){},setEnterBehavior(){}};
   const adapter=createComposerExpandAdapter({props:(_,predicate)=>[{composerController:controller}].find(predicate)});
   const codex=adapter.read(editable);assert.equal(codex.bottomHome,layout);assert.equal(codex.home,null);

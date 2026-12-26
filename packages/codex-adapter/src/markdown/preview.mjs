@@ -10,6 +10,8 @@ export function createMarkdownPreviewAdapter(codex, attach) {
       (props) =>
         props.fileKind === 'markdown' && typeof props.filePath === 'string' && 'onSaveChange' in props,
     );
+    if (file && typeof file.renderMermaidDiagram === 'function' && typeof file.onDraftChange === 'function')
+      return {editor, content, scroller};
     const mode =
       file &&
       codex.props(

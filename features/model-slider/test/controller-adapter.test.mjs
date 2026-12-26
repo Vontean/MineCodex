@@ -17,15 +17,17 @@ function fixture(props, { depth = 41, legacy = false, nativeRegistry } = {}) {
 test('rspack controller maps options and selects current-model power through native callback', () => {
   const calls = [];
   const power = { model: 'gpt-6.1-sol', reasoningEffort: 'high', powerSettingIndex: 2 };
+  const locked = {id:"locked",disabled:true,onSelect:()=>calls.push("locked")};
   const adapter = fixture({
-    modelListConfig: { options: [{ id: power.model, selected: true, onSelect: () => calls.push('option') }] },
-    powerSelections: [power], selectedPowerSelection: power,
+    modelListConfig: { options: [locked,{ id: power.model, selected: true, onSelect: () => calls.push('option') }] },
+    powerSelections: [power,{...power,model:'locked'}], selectedPowerSelection: power,
     onSelectPower: value => calls.push(value),
   });
   const view = adapter.read();
   assert.equal(view.model, power.model);
   assert.equal(view.reasoningEffort, 'high');
-  assert.deepEqual(view.models[0].supportedReasoningEfforts, [{ reasoningEffort: 'high' }]);
+  view.onSelectModel('locked','high');
+  assert.deepEqual(view.models[1].supportedReasoningEfforts, [{ reasoningEffort: 'high' }]);
   view.onSelectModel(power.model, 'high');
   assert.deepEqual(calls, [power]);
 });

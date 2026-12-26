@@ -71,9 +71,12 @@ export function loadRspackComposerExpandControls(registry) {
   const owner=registry.module(source=>/["']data-composer-expand-toggle["']:/.test(source),'Composer expand control');
   const marker=owner.source.search(/["']data-composer-expand-toggle["']:/);
   const start=owner.source.lastIndexOf('function ',marker);
-  const control=owner.source.slice(start,owner.source.indexOf('}function ',marker)+1);
+  const control=owner.source.slice(start).split(/}function |},[\w$]+:function\(/,1)[0];
   const button=control.match(/\.jsx\)\(([\w$]+\.[\w$]+),\{"aria-label"/)?.[1];
-  const icons=control.match(/children:[\w$]+\?\(0,[\w$]+\.jsx\)\(([\w$]+\.[\w$]+),\{\}\):\(0,[\w$]+\.jsx\)\(([\w$]+\.[\w$]+),\{\}\)/);
+  const pair=control.match(/([\w$]+)="expanded"===[\w$]+\.state,([\w$]+)=\1\?([\w$]+\.[\w$]+):([\w$]+\.[\w$]+)/);
+  const icons=pair && control.match(/onClick:[\w$]+\.onToggle,children:\(0,[\w$]+\.jsx\)\(([\w$]+),/)?.[1]===pair[2]
+    ? pair.slice(2)
+    : control.match(/children:[\w$]+\?\(0,[\w$]+\.jsx\)\(([\w$]+\.[\w$]+),\{\}\):\(0,[\w$]+\.jsx\)\(([\w$]+\.[\w$]+),\{\}\)/);
   const react=control.match(/\(0,([\w$]+)\.useContext\)/)?.[1];
   if (!button || !icons || !react) throw new Error('composer-expand-control-contract-changed');
   const roots=[...new Set(registry.entries.filter(entry=>/\.createRoot=/.test(entry.source)).map(entry=>registry.exports(entry)).filter(value=>typeof value.createRoot==='function'))];
@@ -102,7 +105,7 @@ export function createComposerExpandAdapter(codex) {
   function read(editable) {
     const root=editable.closest('[data-codex-composer-root],[data-chatgpt-composer]');
     const body=editable.closest('[data-composer-body]');
-    if (!root||!body||!editable.isConnected||!editable.checkVisibility({visibilityProperty:true})
+    if (!root||!body||body.hasAttribute('data-composer-expandable')&&!body.hasAttribute('data-mcx-expanded')||!editable.isConnected||!editable.checkVisibility({visibilityProperty:true})
       ||editable.closest('[hidden],[inert],[aria-hidden="true"],[data-floating-chat-surface],[data-right-panel-composer-overlay-content]')) return null;
     const work=codex.props(editable,p=>typeof p.isWorkConversation==='boolean');
     if (!root.hasAttribute('data-codex-composer-root')&&!work?.isWorkConversation) return null;

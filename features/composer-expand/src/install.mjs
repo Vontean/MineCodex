@@ -12,6 +12,10 @@ export async function installComposerExpand(signal,config,load=loadComposerExpan
   if(signal.aborted)return()=>{};
   const style=document.createElement('style');
   style.textContent=`
+    [data-mcx-expanded] [data-composer-footer-responsive]{flex:1 1 0%;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+    [data-mcx-expanded] [data-composer-footer-responsive]>:has([data-composer-input]){align-self:stretch;min-height:0;display:flex}
+    [data-mcx-expanded] [data-composer-input]{min-height:0}
+    [data-mcx-expanded] [data-composer-input-layout]{height:100%;max-height:none;padding-inline-end:calc(var(--spacing)*9)}
     [data-mcx-composer-expand-control]{position:absolute;inset-inline-end:calc(var(--spacing)*2.5);top:calc(var(--spacing)*2.5);z-index:20}
     [data-mcx-composer-home-balanced]:not(:has([data-expanded-composer])){justify-content:center}
     [data-mcx-composer-home-bottom]:has([data-expanded-composer]){justify-content:flex-end}
@@ -42,6 +46,10 @@ export async function installComposerExpand(signal,config,load=loadComposerExpan
     function setExpanded(value) {
       if(expanded===value)return;
       expanded=value;
+      // 原生高度变量和布局分别依赖这两个标记。
+      for(const name of ['data-mcx-expanded','data-composer-expandable','data-composer-expanded']){
+        if(value)body.setAttribute(name,'');else body.removeAttribute(name);
+      }
       if(value){enterBehavior=controller.getEnterBehavior();controller.setEnterBehavior('cmdAlways');}
       else {if(!controller.view.isDestroyed)controller.setEnterBehavior(enterBehavior);enterBehavior=null;}
       control.render(expanded,label());

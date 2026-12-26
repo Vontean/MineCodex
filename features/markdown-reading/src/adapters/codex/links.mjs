@@ -4,7 +4,7 @@ export async function loadNativeMarkdownLinks() {
   const registry=await codexModuleRegistry();
   if(registry){
     const owner=registry.module(source=>source.includes('currentFilePath:')&&source.includes('markdown_link_click')&&source.includes('originHostId:'),'Markdown editor links');
-    const ref=owner.source.match(/\(0,([\w$]+\.[\w$]+)\)\(\{event:[\w$]+,href:[\w$]+,initiator:"markdown_link_click"/)?.[1];
+    const ref=owner.source.match(/(?:\(0,)?([\w$]+\.[\w$]+)\)?\(\{event:[\w$]+,href:[\w$]+,initiator:"markdown_link_click"/)?.[1];
     if(!ref)throw new Error('native-markdown-link-opener-unavailable');
     const open=registry.binding(owner,ref);
     if(typeof open!=='function')throw new Error('native-markdown-link-opener-unavailable');

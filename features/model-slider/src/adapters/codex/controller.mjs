@@ -37,13 +37,15 @@ function controllerViewFromModelList(props) {
     }));
     function onSelectModel(id, reasoningEffort) {
       const slug = String(id ?? "");
+      const option = options.find(item => item.id === slug);
+      if (!option || option.disabled) return;
       const target = power.find((entry) => entry?.model === slug
         && String(entry.reasoningEffort ?? "") === String(reasoningEffort ?? ""));
       if (target && typeof props.onSelectPower === "function") {
         props.onSelectPower(target);
         return;
       }
-      options.find((option) => String(option.id) === slug)?.onSelect();
+      option.onSelect();
     }
     return controllerView({
       models,

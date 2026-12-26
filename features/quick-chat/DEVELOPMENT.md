@@ -90,3 +90,5 @@ profile / CDP 窗口冷启动后执行 `Page.reload`。复核结果为 `entry=1`
 浮层图标冷启动使用原生已注册父模块的 `QuickChatWindow` 具名 lazy import 声明；只有在
 该声明完成后才重新发现浮层模块。旧版不提供 Rspack 注册表时仍保留既有 ESM 兼容路径，
 不把兼容路径用于新版注册表的未就绪重试。
+
+依据 macOS Codex 26.1218.42203（build 47485），命令目录优先读取已组合的导出数组，原生 quickChat 在场时让回。浮层从 QuickChatWindow 懒加载，展开后的最小化按钮可用 toolbar 尺寸，仍须具有 onMinimize 动作。

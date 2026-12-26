@@ -51,7 +51,7 @@ export function installQuickChatShortcut(signal, codex, discover = null) {
       const floating = codex.props(button, p => typeof p.isMinimized === 'boolean' && typeof p.onMinimizedChange === 'function' && typeof p.onPresentationChange === 'function');
       if (!floating?.isMinimized || floating.isHidden) continue;
       const restore = codex.props(button, p => p.uniform === true && p.size === 'composer' && typeof p.onClick === 'function'
-        && typeof p.onPointerEnter === 'function' && typeof p.onPointerDown === 'function' && typeof p.onKeyDown === 'function');
+        && typeof p.onPointerEnter === 'function' && typeof p.onKeyDown === 'function');
       if (!restore) continue;
       button.click();
       return true;

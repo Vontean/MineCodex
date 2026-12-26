@@ -64,9 +64,7 @@ Codex / ChatGPT `26.1029.61003`（build 24614）的下载动作改由 Rspack 注
 保存函数仍使用 `workspaceFiles.saveStream`；不绑定模块编号、短导出名或数字 chunk。
 旧 ESM 构建保留原路径。缺少图标、保存动作或流协议时停止本图表增强，不影响阅读增强。
 
-同构建的独立 profile / CDP 已复核 QV 渲染、原生放大／110% 缩放／关闭与焦点恢复、
-同一 iframe 移入移出、Source 清理及 Preview 重建。PNG 下载由用户完成系统保存步骤，
-实际文件为 2326×1482，已核对节点、连线和文字；没有把按钮恢复可用视为保存成功。
+最近隔离验证：macOS Codex 26.1218.42203（build 47485） 的 Preview 已提供放大、复制和下载。增强保留 QV 布局和图型交互。已观察流程图渲染、Source 清理和 Preview 重建，未执行保存或逐图型验证。
 共享 Pages 依赖的加载时序由 [Codex Adapter](../../packages/codex-adapter/DEVELOPMENT.md)
 维护，避免图表与阅读增强并行启动时读取尚未初始化的导出。
 

@@ -47,6 +47,8 @@ export function createNativeImageSource(codex, { requestHostAction, libraryApi, 
     for (let fiber = codex.currentFiber(anchor); fiber; fiber = fiber.return) {
       const props = fiber.memoizedProps;
       if (typeof fiber.type === "function" && props?.variant === "browse"
+        && props.tabs?.some(tab=>tab.key==="sites") && props.selectedKey==="images") return {type:fiber.type, props, category:true};
+      if (typeof fiber.type === "function" && props?.variant === "browse"
         && (plus ? ["images", "all", "folders"] : ["generated", "uploaded"]).every(key => props.tabs?.some(item => item.key === key))) return {type:fiber.type, props};
     }
     throw new Error("Native image navigation contract changed");
@@ -59,7 +61,11 @@ export function createNativeImageSource(codex, { requestHostAction, libraryApi, 
     return {
       render(selectedKey) {
         const contract = navigationContract(anchor);
-        const props = {
+        const zh=context.intl.locale?.startsWith("zh");
+        const props = contract.category ? {
+          variant:"browse",ariaLabel:zh?"图片来源":"Image sources",selectedKey,onSelect,
+          tabs:[{key:"images",name:zh?"空间":"Space"},{key:"imagegen",name:"Image Gen"}],
+        } : {
           ...contract.props,
           selectedKey,
           tabs:account.read().planType === "plus"
@@ -465,7 +471,7 @@ export function createNativeImageSource(codex, { requestHostAction, libraryApi, 
       },children:h(native.Checkbox,{className:"cursor-interaction",variant:"overlay",checked,disabled:batchBusy,"aria-label":context.intl.formatMessage({id:"libraryNext.selection.item",defaultMessage:"Select {name}"},{name:image.name}),onCheckedChange:value=>select(image,value===true)})});
       return h(native.Card,{name:image.name,selection,selected:checked,selectionActive:selectedIds.size>0,onSelect:event=>{
         if(selectedIds.size || event.shiftKey){select(image,!checked,event.shiftKey);return true;}return false;
-      },onOpen:() => {void Promise.resolve(onOpen(image,open)).catch(operationError);},actions:dropdown,children:h("span",{className:"relative flex min-h-0 w-full flex-1 items-center justify-center",children:h("span",{className:"relative flex w-full items-center justify-center",style:{aspectRatio:cardRatio},children:picture})})});
+      },onOpen:() => {void Promise.resolve(onOpen(image,open)).catch(operationError);},actions:native.renderCardActions?()=>dropdown:dropdown,children:h("span",{className:"relative flex min-h-0 w-full flex-1 items-center justify-center",children:h("span",{className:"relative flex w-full items-center justify-center",style:{aspectRatio:cardRatio},children:picture})})});
     }
     return {
       render({images,loading}) {

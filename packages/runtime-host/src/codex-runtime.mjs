@@ -16,6 +16,7 @@ import {
 } from "./codex-injection.mjs";
 import {
   connect,
+  isCodexMainTarget,
   processChildHasExited,
   requireCdpWebSocketUrl,
   waitForExpression,
@@ -485,7 +486,7 @@ export class CodexRuntime {
     }
     const liveRendererIds = new Set(
       targets
-        .filter((target) => target.type === "page" && target.url === "app://-/index.html")
+        .filter(isCodexMainTarget)
         .map((target) => target.id),
     );
     this.rendererTargetIds = liveRendererIds;
@@ -528,7 +529,7 @@ export class CodexRuntime {
         this.targetChecks.delete(target.id);
         this.targetCheckDeadlines.delete(target.id);
       }
-      if (target.type !== "page" || target.url !== "app://-/index.html" || this.injectedTargets.has(target.id)) {
+      if (!isCodexMainTarget(target)) {
         continue;
       }
       const previousFailure = this.targetFailures.get(target.id);

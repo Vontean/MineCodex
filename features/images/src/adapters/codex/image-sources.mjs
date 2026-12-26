@@ -9,6 +9,7 @@ export function createImageSourcesAdapter(codex, signal, invalidate) {
     const location=(props?.router ?? props?.value?.router)?.state?.location;
     const current = account.read();
     if (!location || current.status !== "available") return "unknown";
+    if (location.pathname === "/space") return codex.spaceSection("images") ? "applicable" : "not-applicable";
     return (current.planType === "plus" ? location.pathname === "/library"
       : location.pathname === "/space/files" && new URLSearchParams(location.search).get("tab") === "images")
       ? "applicable" : "not-applicable";
@@ -16,6 +17,8 @@ export function createImageSourcesAdapter(codex, signal, invalidate) {
   return {applicability,read() {
     if (applicability() !== "applicable") return null;
     const current = account.read(), plus = current.planType === "plus";
+    const space=codex.spaceSection?.("images");
+    if (space) return {...space,selectedKey:"images",accountKey:current.key,mode:"space-category"};
     const tabs = [...document.querySelectorAll('[role="tablist"]')].find(node =>
       (visible(node) || node.hidden && visible(node.parentElement?.querySelector('[data-minecodex-image-navigation]')))
       && !node.closest("[data-minecodex-image-navigation]")

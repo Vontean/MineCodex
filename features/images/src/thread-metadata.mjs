@@ -38,7 +38,11 @@ export class ThreadMetadataIndex {
     this.refreshPromise = (async () => {
       const [globalStateText, sessionIndexText] = await Promise.all([
         readFile(this.globalStatePath, "utf8"),
-        readFile(this.sessionIndexPath, "utf8"),
+        // 新 profile 在创建首个本地会话前还没有名称索引。
+        readFile(this.sessionIndexPath, "utf8").catch(error => {
+          if (error.code === "ENOENT") return "";
+          throw error;
+        }),
       ]);
       const globalState = JSON.parse(globalStateText);
       this.threadNames = parseSessionIndex(sessionIndexText);

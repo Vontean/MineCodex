@@ -1,8 +1,8 @@
 # Images · Image Gen 与图片提示词
 
-Images 按当前账号接入原生页面：Plus 使用 **Library**，Pro 使用 **Space → Images**，并增加 **Image Gen**，集中浏览本机 Codex 或本地 Work 生成的图片。
+Space → Images 保留原生分类，在下方增加来源选择，Image Gen 集中浏览本机生成图片。旧的独立 Library 和 Space Files 入口仍按对应页面契约识别。
 
-- Image Gen 位于 Your creations、Uploads 后，图片按生成时间倒序显示，支持搜索和滚动加载。
+- 本地图片按生成时间倒序显示，支持搜索和滚动加载。新 profile 尚无会话索引时仍可读取本地图片。
 - 标签、加载骨架、图片排布、悬浮卡片和菜单复用原生组件。
 - 点击图片进入原生详情，复用缩放、打开、下载以及可用的 Remove BG、Erase、Resize 编辑入口。
 - 本地图库菜单支持 Chat about this、Add to Favorites、Download、Add to folder、Delete 和 View prompts。仅点击收藏／文件夹操作才上传所选图片到原生 Library，浏览不上传；云端收藏和文件夹关系由服务器管理。
@@ -42,4 +42,4 @@ rspack 分支按模块的导出声明识别图片菜单（`getGeneratedImageCont
 node --test features/images/test/*.test.mjs
 ```
 
-最近隔离验证：macOS Codex 26.1111.21308（build 27194），独立 profile / CDP / 业务数据。实际对象为 Library → Image Gen，原生 Images 仅取组件基线。目标页 navigation/gallery/canvas 均 available；两张测试图可打开预览，同一基线图片覆盖浅／深色；原生浮动 ImageEditComposer、Markup 工具／选中和禁用态、focus、取消、编辑草稿与 Escape、100%／Zoom to fit、More 菜单和 Delete 确认的 Cancel 已复核。编辑草稿重开为空，未发送。菜单名称使用 Add to Favorites / Add to folder，不附加冗长上传说明。未实际执行上传、云端收藏／文件夹写入、多选批量动作、图片编辑提交或 Windows；相关 IO 接受、取消及清理由针对性测试覆盖，不把模块加载或按钮可见视为这些写入动作已验收。
+最近隔离验证：macOS Codex 26.1218.42203（build 47485）。Space → Images 中从 Image Gen 打开临时图片，原生查看器可见。未操作云端收藏、编辑提交和删除。

@@ -7,8 +7,10 @@ export function createFileNavigationAdapter(codex, loadModules = loadFileNavigat
     const button = [...nav.querySelectorAll('button')].at(-1);
     const props = button && codex.props(button, p => typeof p.root === 'string' && typeof p.activePath === 'string' && typeof p.onSelectFile === 'function');
     if (!props || !nav.parentElement || !props.hostId) return null;
-    const rootName = nav.querySelector('button')?.textContent;
-    const separator = nav.querySelector('li > span')?.cloneNode(true);
+    const modern = nav.tagName === 'DIV';
+    const rootName = modern ? nav.querySelector('ol > li:not([aria-hidden="true"])')?.textContent : nav.querySelector('button')?.textContent;
+    const separator = modern ? document.createElement('span') : nav.querySelector('li > span')?.cloneNode(true);
+    if (modern) separator.textContent = '/';
     let boundary = nav.parentElement;
     while (boundary.parentElement && boundary.getBoundingClientRect().height < 160) boundary = boundary.parentElement;
     const key = JSON.stringify([props.hostId, props.root, props.activePath]);
@@ -79,6 +81,6 @@ export function createFileNavigationAdapter(codex, loadModules = loadFileNavigat
     };
   }
   return {
-    scan: () => [...document.querySelectorAll('nav:has(> ol)')].map(read).filter(Boolean),
+    scan: () => [...document.querySelectorAll('nav:has(> ol), div:has(> ol > li > button[data-slot=popover-trigger])')].map(read).filter(Boolean),
   };
 }
