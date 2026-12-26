@@ -59,10 +59,18 @@
       { "id": "kimi", "keywords": ["kimi", "moonshot"], "icon": { "resource": "assets/providers/kimi.svg" } },
       { "id": "minimax", "keywords": ["minimax"], "icon": { "resource": "assets/providers/minimax.svg" } },
       { "id": "qwen", "keywords": ["qwen", "qwq"], "icon": { "resource": "assets/providers/qwen.svg" } },
-      { "id": "hunyuan", "keywords": ["tencent", "hunyuan", "opencode-go/hy3"], "icon": { "resource": "assets/providers/hunyuan.svg" } },
+      { "id": "hunyuan", "keywords": ["tencent", "hunyuan", "opencode-go/hy3", "opencode-go/hy4"], "icon": { "resource": "assets/providers/hunyuan.svg" } },
       { "id": "muse", "keywords": ["muse", "muse-spark"], "icon": { "resource": "assets/providers/muse.svg" } },
       { "id": "zhipu", "keywords": ["zhipu", "chatglm", "glm"], "icon": { "resource": "assets/providers/zhipu.svg" } },
-      { "id": "openai", "keywords": ["openai", "gpt", "codex", "o1", "o3", "o4"], "icon": { "resource": "assets/providers/openai.svg" } }
+      { "id": "openai", "keywords": ["openai", "text-embedding-3", "gpt", "codex", "o1", "o3", "o4"], "icon": { "resource": "assets/providers/openai.svg" } },
+      { "id": "stepfun", "keywords": ["stepfun", "step-", "step5", "step 5"], "icon": { "resource": "assets/providers/stepfun.svg" } },
+      { "id": "longcat", "keywords": ["longcat"], "icon": { "resource": "assets/providers/longcat-color.svg" } },
+      { "id": "mistral", "keywords": ["mistral", "ministral", "codestral", "devstral"], "icon": { "resource": "assets/providers/mistral.svg" } },
+      { "id": "meta", "keywords": ["llama"], "icon": { "resource": "assets/providers/meta.svg" } },
+      { "id": "nvidia", "keywords": ["nemotron"], "icon": { "resource": "assets/providers/nvidia.svg" } },
+      { "id": "cohere", "keywords": ["cohere", "command-r"], "icon": { "resource": "assets/providers/cohere.svg" } },
+      { "id": "doubao", "keywords": ["doubao", "seed-"], "icon": { "resource": "assets/providers/doubao.svg" } },
+      { "id": "opencode", "keywords": ["opencode-go/", "opencode/"], "icon": { "resource": "assets/providers/opencode-logo-light.svg" } }
     ]
   }
 }

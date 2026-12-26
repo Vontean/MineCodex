@@ -6,7 +6,7 @@ Provider icons under `assets/providers/` were copied from
 [`farion1231/cc-switch` v3.19.1](https://github.com/farion1231/cc-switch/tree/v3.19.1/src/icons/extracted),
 licensed under the MIT License. Product names and marks remain the property of their respective owners.
 
-The upstream license text is preserved in `vendor/cc-switch-LICENSE`.
+The OpenCode mark uses currentColor and reduced opacity for contrast in both themes. The upstream license text is preserved in `vendor/cc-switch-LICENSE`.
 
 ## Zhipu official favicon
 

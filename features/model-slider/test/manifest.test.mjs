@@ -31,13 +31,16 @@ test("maps Tencent and OpenCode Go HY models to Hunyuan without broad HY matchin
   const rules = createModelRules();
   const brandForModel = raw => rules.brandForModel(rules.modelIdentity(raw), manifest.modelSelector)?.id ?? null;
 
+  assert.equal(brandForModel("opencode-go/step-5"), "stepfun");
+  assert.equal(brandForModel("opencode-go/longcat-2.5"), "longcat");
+  assert.equal(brandForModel("opencode-go/jev-1.16"), "opencode");
   assert.equal(brandForModel("opencode-go/hy3"), "hunyuan");
   assert.equal(brandForModel("opencode-go/hunyuan-3"), "hunyuan");
   assert.equal(brandForModel("tencent/model-3"), "hunyuan");
   assert.equal(brandForModel("tencent/hy-3"), "hunyuan");
   assert.equal(brandForModel("tencent/hunyuan-3"), "hunyuan");
   assert.equal(brandForModel("other-provider/hy3"), null);
-  assert.equal(brandForModel("opencode-go/hyphen-3"), null);
+  assert.equal(brandForModel("opencode-go/hyphen-3"), "opencode");
 });
 
 test("ships every configured SVG resource and localized selector copy", async () => {

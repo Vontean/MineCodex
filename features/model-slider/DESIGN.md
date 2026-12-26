@@ -57,3 +57,5 @@ Fast 图标 localStorage 仍只属于可再生成缓存，不进入迁移包。
 - 同版本的原生控制器契约也变了：不再向模型选择器传入 `models` 数组与 `onSelectReasoningEffort`，改为 `modelListConfig.options`（每项含 `id`、`label`、`selected`、`onSelect`）与 `powerSelections` / `selectedPowerSelection`（含 `model`、`reasoningEffort`、`powerSettingIndex`）。适配器把 options 映射成模型列表，当前模型与档位取自 selectedPowerSelection；选中某模型时优先按「模型 + 档位」命中 powerSelections 并调用 onSelectPower，否则回退该 option 的 onSelect。旧版 `models` 契约仍保留在前面优先匹配。
 
 键盘调整思考强度后，面板按实际控制器状态重建，并将原滑条焦点延续到新滑条；只在更新前焦点确在滑条上且菜单仍挂载时恢复。模型按钮、搜索框、已关闭菜单与其他输入框不会被抢焦点。此修复不调用模型选择或服务档位动作，Fast 保持原生当前状态。
+
+优先识别具体模型品牌。OpenCode Go 的未标明品牌模型使用 OpenCode 渠道图标，保留提供商副标题。资源出处见 THIRD_PARTY_NOTICES.md。
