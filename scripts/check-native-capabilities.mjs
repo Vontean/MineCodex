@@ -3,7 +3,6 @@ import {loadRspackMarkdownToc,loadRspackMarkdownTableActions,loadRspackMarkdownR
 import {createRspackImageModules,declaresRspackExport,discoverImageCardComponent,discoverRspackPreviewBindings} from '../features/images/src/adapters/codex/rspack-modules.mjs';
 // 仅用于独立 Codex profile 的接口加载验收，不触发业务操作。
 import {findCodexModule,codexModuleStyles,codexModuleRegistry} from '../packages/codex-adapter/src/renderer/modules.mjs';
-import {loadComposerExpandControls,loadRspackComposerExpandControls,createComposerExpandControls} from '../features/composer-expand/src/native.mjs';
 import {loadRspackQuickChatBindings,loadRspackQuickChatIcon} from '../features/quick-chat/src/adapters/codex/rspack.mjs';
 import {quickChatNativeCommand,quickChatOpenExport,quickChatLifecycleExports,installQuickChatShortcut} from '../features/quick-chat/src/adapters/codex/shortcut.mjs';
 import {quickChatLifecycleActions,quickChatScope} from '../features/quick-chat/src/adapters/codex/lifecycle.mjs';
@@ -36,7 +35,6 @@ const run=async()=>{
  const defer=(names,reason)=>{for(const name of names)results[name]={available:null,state:'not-applicable',reason};};
  const probe=async(name,fn)=>{try{const value=await fn();results[name]={available:true,keys:Object.keys(value??{})};return value;}catch(e){results[name]={available:false,reason:String(e.message).slice(0,100)};}};
  await Promise.all([
-  probe('composer-expand',()=>loadComposerExpandControls(controller.signal)),
   probe('quick-chat-shortcut',async()=>{const reports=[];const shortcut=installQuickChatShortcut(controller.signal,{report:(...args)=>reports.push(args)});await shortcut.ready;const last=reports.findLast(row=>row[0]==='quick-chat-shortcut');if(!last?.[1])throw new Error(last?.[2]??'quick-chat-shortcut-unavailable');return {available:shortcut.available(),close:shortcut.canClose()};}),
   probe('quick-chat-icon',()=>loadQuickChatSidebarIcon(controller.signal)),
   filesActive ? probe('file-navigation',()=>loadFileNavigationModules()) : Promise.resolve(defer(['file-navigation'],'open-files-tree')),
@@ -45,7 +43,7 @@ const run=async()=>{
  ]);
  controller.abort();clearTimeout(timer);return results;
 };
-const functions=[createCodexEnvironment,createMarkdownPreviewAdapter,loadRspackQuickChatBindings,loadRspackQuickChatIcon,quickChatNativeCommand,quickChatOpenExport,quickChatLifecycleExports,installQuickChatShortcut,quickChatLifecycleActions,quickChatScope,loadRspackMarkdownToc,loadRspackMarkdownTableActions,loadRspackMarkdownRenderer,loadRspackMarkdownRichText,findCodexModule,codexModuleStyles,codexModuleRegistry,createRspackImageModules,declaresRspackExport,discoverImageCardComponent,discoverRspackPreviewBindings,loadRspackComposerExpandControls,createComposerExpandControls,loadRspackFileNavigationModules,loadComposerExpandControls,loadQuickChatSidebarIcon,loadFileNavigationModules,loadInlineFileNavigationModules,loadNativeMarkdownToc,markdownExportAlias,loadNativeMarkdownTableActions,loadNativeMarkdownRenderer,loadNativeMarkdownLinks,loadNativeMarkdownRichText,loadNativeMermaidActions,loadRspackMermaidActions,saveQvDiagram,createNativeImageModules,discoverImageCanvasComponents,discoverImageActionBinding,discoverFilePreviewComposerBindings,hasNativeFilesAnchor];
+const functions=[createCodexEnvironment,createMarkdownPreviewAdapter,loadRspackQuickChatBindings,loadRspackQuickChatIcon,quickChatNativeCommand,quickChatOpenExport,quickChatLifecycleExports,installQuickChatShortcut,quickChatLifecycleActions,quickChatScope,loadRspackMarkdownToc,loadRspackMarkdownTableActions,loadRspackMarkdownRenderer,loadRspackMarkdownRichText,findCodexModule,codexModuleStyles,codexModuleRegistry,createRspackImageModules,declaresRspackExport,discoverImageCardComponent,discoverRspackPreviewBindings,loadRspackFileNavigationModules,loadQuickChatSidebarIcon,loadFileNavigationModules,loadInlineFileNavigationModules,loadNativeMarkdownToc,markdownExportAlias,loadNativeMarkdownTableActions,loadNativeMarkdownRenderer,loadNativeMarkdownLinks,loadNativeMarkdownRichText,loadNativeMermaidActions,loadRspackMermaidActions,saveQvDiagram,createNativeImageModules,discoverImageCanvasComponents,discoverImageActionBinding,discoverFilePreviewComposerBindings,hasNativeFilesAnchor];
 const expression=`(async()=>{${functions.map(fn=>`const ${fn.name}=${fn};`).join('\n')}return (${run})();})()`;
 const watchdog=setTimeout(()=>{console.error('Native capability probe timed out');ws.close();process.exitCode=1;},30000);
 ws.send(JSON.stringify({id:1,method:'Runtime.evaluate',params:{expression,returnByValue:true,awaitPromise:true}}));

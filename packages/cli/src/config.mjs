@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-export const FEATURE_IDS = Object.freeze(["model-slider", "notes", "images", "session-status", "sidebar-focus", "sites", "markdown-reading", "mermaid-diagrams", "file-navigation", "files-auto-refresh", "quick-chat", "composer-expand"]);
+export const FEATURE_IDS = Object.freeze(["model-slider", "notes", "images", "session-status", "sidebar-focus", "sites", "markdown-reading", "mermaid-diagrams", "file-navigation", "files-auto-refresh", "quick-chat"]);
 export const DEFAULT_CONFIG = Object.freeze({
   schemaVersion: 1,
   features: Object.freeze({
@@ -17,7 +17,6 @@ export const DEFAULT_CONFIG = Object.freeze({
     "file-navigation": true,
     "files-auto-refresh": true,
     "quick-chat": true,
-    "composer-expand": true,
   }),
 });
 
@@ -42,6 +41,7 @@ export function normalizeConfig(value = {}) {
     ...normalizeFeatures(value.features),
   };
   // 已移除的功能不继承旧配置中的开关。
+  delete features["composer-expand"];
   delete features["usage-meter"];
   delete features["unread-inbox"];
   delete features["hide-upsell-banner"];
