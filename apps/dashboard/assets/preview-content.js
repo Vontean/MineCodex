@@ -1,14 +1,14 @@
 // 稳定 feature ID 对应功能说明；演示资源与实时状态分开维护。
 const content = {
   'model-slider': [
-    ['输入框的模型选择区域。', '模型较多时，逐个查找常用模型费时。', '按模型名或提供商搜索，收藏常用模型，沿用原生思考档位。'],
-    ['The model selector beside the composer.', 'Long model lists make favorites hard to find.', 'Search by model or provider, save favorites, and keep native reasoning levels.']],
+    ['输入框的模型选择区域。', '模型较多时，逐个查找常用模型费时。', '输入模型名或提供商搜索，点星标收藏。思考强度沿用原生选项。'],
+    ['The model selector beside the composer.', 'Long model lists make favorites hard to find.', 'Search by model or provider and click the star to save a favorite. Choose a native reasoning level.']],
   notes: [
-    ['官方 Prompt 页面与输入框旁的 Quick Prompts。', '常用提示词需要反复查找和复制。', '按分类管理提示词，从 Quick Prompts 填入当前输入框；填入后由你检查并发送。'],
-    ['The Prompt page and Quick Prompts beside the composer.', 'Reusable prompts are hard to find and copy repeatedly.', 'Organize prompts by category and insert one into the current composer. Review it before sending.']],
+    ['Prompt 页面和输入框旁的书本按钮。', '常用提示词需要在不同项目间反复复制。', '点书本按钮，按分类填入当前输入框。也可以在 Prompt 页点 Use，选项目，再选新会话或已有会话。填入后由你发送。'],
+    ['The Prompt page and the book icon beside the composer.', 'Copying prompts between projects takes extra steps.', 'Use the book icon to insert a prompt here. On the Prompt page, click Use, choose a project, then pick a new or existing chat. You decide when to send.']],
   'session-status': [
-    ['当前会话的状态区域。', '会话用量与生成速度不容易集中查看。', '查看当前会话的用量、上下文和生成指标；可用项目取决于会话与提供方。'],
-    ['The current conversation’s status area.', 'Usage and generation metrics are spread across the interface.', 'Read session usage, context and generation metrics when supported by the session and provider.']],
+    ['当前会话输入框下方。', '会话用量与生成速度不容易集中查看。', '查看当前会话的用量、上下文和生成指标；可用项目取决于会话与提供方。'],
+    ['Below the composer in the current chat.', 'Usage and generation metrics are spread across the interface.', 'Read session usage, context and generation metrics when supported by the session and provider.']],
   'markdown-reading': [
     ['Codex 的 Markdown 文件预览。', '长文阅读、脚注跳转和表格查看不够方便。', '在文件预览中阅读增强排版，使用目录、脚注和表格操作。'],
     ['Markdown file previews in Codex.', 'Long documents, footnotes and tables take extra effort to read.', 'Read enhanced formatting and use the outline, footnote navigation and table actions.']],
@@ -22,20 +22,17 @@ const content = {
     ['Codex Side Panel 的 Files 目录列表。', 'Agent 改变项目文件后，需要反复收起、展开才能看到新列表。', '保持 Files 打开，自动同步根目录和已展开目录；保留当前文件与浏览位置。'],
     ['The Files tree in the Codex side panel.', 'File changes can require collapsing and reopening the tree.', 'Keep Files open to refresh the root and expanded folders while preserving the current file and browsing position.']],
   images: [
-    ['Codex Library 的图片集合与图片查看器。', '查找图片及其提示词需要来回切换。', '浏览图片集合，打开图片查看大图及可追溯的提示词信息。'],
-    ['Image collections in Codex Library and the image viewer.', 'Finding images and their prompts requires switching views.', 'Browse collections, open an image, and inspect available prompt provenance.']],
+    ['Space → Image Gen。', '回看生成图时，很难找到当时的提示词。', '打开本机生成的图片，查看大图和可追溯的提示词。'],
+    ['Space → Image Gen.', 'Finding the original prompt for a generated image takes time.', 'Open a locally generated image to see it at full size and read its prompt when available.']],
   sites: [
-    ['Codex 中的 Sites 页面。', '本地项目与常用网址分散在不同位置。', '收藏网址、发现正在运行的本地站点，并从 Sites 打开。'],
-    ['The Sites page in Codex.', 'Local projects and saved links are scattered.', 'Save URLs, discover running local sites, and open them from Sites.']],
-  'composer-expand': [
-    ['Work 与 Codex 的输入框右上角。', '长指令受输入框高度限制，编辑时需要反复滚动。', '输入多行文字后点击展开；编辑完成后收起，草稿保持不变。'],
-    ['The upper-right corner of the Work and Codex composer.', 'Long drafts need repeated scrolling in a compact editor.', 'Enter a multiline draft and click Expand. Collapse when finished; your draft stays in place.']],
+    ['Space → Sites 或独立的 Sites 页面。', '本地项目和常用网址分散在不同位置。', '点击 Add site，在 Project 中选择本地站点，或切到 Custom 填写网址和名称。'],
+    ['Space → Sites or the standalone Sites page.', 'Project sites and saved links are scattered.', 'Click Add site. Select local sites under Project, or choose Custom to enter a URL and name.']],
   'quick-chat': [
-    ['Codex 的浮动 Quick Chat 窗口。', '临时提问时需要切换主窗口，历史不易继续。', '从侧栏或快捷键打开 Quick Chat，发送后展开，恢复最小化输入框并查看历史。'],
-    ['The floating Quick Chat window.', 'Quick questions and continuing recent chats require window switching.', 'Open Quick Chat from the sidebar or shortcut, expand after sending, restore a minimized composer and browse history.']],
+    ['侧栏的 Quick Chat 入口和原生浮窗。', '临时提问后想收起浮窗，稍后继续。', '从侧栏或按 ⌘⌥N（Windows 用 Ctrl+Alt+N）打开或恢复。点 × 关闭，草稿保留。'],
+    ['Quick Chat in the sidebar and its floating window.', 'You want to put a quick question aside and return to it later.', 'Open or restore it from the sidebar or press ⌘⌥N (Ctrl+Alt+N on Windows). Click × to close and keep your draft.']],
   'sidebar-focus': [
-    ['Codex 左侧栏的分组标题。', '多个侧栏分组展开时，当前分组不容易聚焦。', '点击当前分组，一键收起其他分组；再次点击恢复先前的展开状态。'],
-    ['Group headings in the Codex sidebar.', 'Several expanded groups make the current group harder to focus on.', 'Click a group to collapse other groups. Click again to restore their previous expanded state.']],
+    ['侧栏顶部，Activity 和搜索之间。', '分组展开太多时，当前任务容易被淹没。', '点聚焦按钮收起其他分支。切换任务时自动跟随，再点一次恢复布局。'],
+    ['Between Activity and Search at the top of the sidebar.', 'Expanded groups make the current task hard to spot.', 'Click Focus to collapse unrelated branches. Focus follows you as you switch tasks. Click again to restore the layout.']],
 
 };
 export function previewContent(id, locale) {

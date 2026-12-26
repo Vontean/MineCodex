@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
      width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-labelledby="t d">
   <title id="t">MineCodex：让 Codex 更顺手</title>
-  <desc id="d">像素字标 MineCodex，副标题“让 Codex 更顺手”。12 项按需开启的 Codex Desktop 交互增强，支持 macOS 与 Windows。</desc>
+  <desc id="d">像素字标 MineCodex，副标题“让 Codex 更顺手”。11 项按需开启的 Codex Desktop 交互增强，支持 macOS 与 Windows。</desc>
   <defs>
     <clipPath id="frame"><rect width="1200" height="440" rx="24"/></clipPath>
     <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse" x="8" y="12">
@@ -32,7 +32,7 @@
   </g>
     </g>
     <!-- MineCodex brand end -->
-    <text x="50" y="26.5" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#ffffffa6">Codex 增强工具箱 · 12 项</text>
+    <text x="50" y="26.5" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#ffffffa6">Codex 增强工具箱 · 11 项</text>
   </g>
 
   <!-- 像素字标：阶梯描边与深度阴影 -->
