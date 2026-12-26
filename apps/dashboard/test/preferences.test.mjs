@@ -18,7 +18,10 @@ test("dashboard restores language and keeps successful feature labels consistent
   const app=dashboard("zh-CN");
   assert.equal(app.context.document.documentElement.lang,"zh-CN");
   assert.equal(app.languages[0].attributes["aria-pressed"],"true");
-  assert.equal(vm.runInContext('featureState({state:"healthy"}).label === featureState({state:"injected"}).label',app.context),true);
+  for (const state of ["healthy","injected"]) {
+    assert.equal(vm.runInContext(`featureState({state:"${state}"}).label`,app.context),"已在 Codex 中生效");
+  }
+  assert.equal(vm.runInContext('featureState({state:"failed"}).className',app.context),"is-failed");
   assert.equal(app.nodes.get("#diagnostics-button").textContent,"复制诊断信息");
 });
 test("language change persists without changing appearance or saving feature settings",()=>{

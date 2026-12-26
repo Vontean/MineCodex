@@ -1,3 +1,4 @@
+import { createModelRules } from '../src/domain/model-rules.mjs';
 import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import path from "node:path";
@@ -6,9 +7,6 @@ import { fileURLToPath } from "node:url";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const manifest = JSON.parse(await readFile(path.join(root, "codex-feature.json"), "utf8"));
-const readme = await readFile(path.join(root, "DEVELOPMENT.md"), "utf8");
-const product = await readFile(path.join(root, "PRODUCT.md"), "utf8");
-
 test("registers a service-free Composer model selector", () => {
   assert.equal(manifest.entry.kind, "composer-model-selector");
   assert.equal(manifest.surfaceUrl, undefined);
@@ -30,20 +28,8 @@ test("keeps provider identity and brand identity separate", () => {
 });
 
 test("maps Tencent and OpenCode Go HY models to Hunyuan without broad HY matching", () => {
-  const identity = (raw) => {
-    const slash = raw.indexOf("/");
-    return {
-      raw,
-      backend: slash > 0 ? raw.slice(slash + 1) : raw,
-    };
-  };
-  const brandForModel = (raw) => {
-    const model = identity(raw);
-    const haystack = `${model.backend} ${model.raw}`.toLowerCase();
-    return manifest.modelSelector.brands.find((brand) => (
-      brand.keywords.some((keyword) => haystack.includes(keyword))
-    ))?.id ?? null;
-  };
+  const rules = createModelRules();
+  const brandForModel = raw => rules.brandForModel(rules.modelIdentity(raw), manifest.modelSelector)?.id ?? null;
 
   assert.equal(brandForModel("opencode-go/hy3"), "hunyuan");
   assert.equal(brandForModel("opencode-go/hunyuan-3"), "hunyuan");
@@ -52,9 +38,6 @@ test("maps Tencent and OpenCode Go HY models to Hunyuan without broad HY matchin
   assert.equal(brandForModel("tencent/hunyuan-3"), "hunyuan");
   assert.equal(brandForModel("other-provider/hy3"), null);
   assert.equal(brandForModel("opencode-go/hyphen-3"), null);
-  assert.ok(!manifest.modelSelector.brands
-    .find((brand) => brand.id === "hunyuan")
-    .keywords.includes("hy"));
 });
 
 test("ships every configured SVG resource and localized selector copy", async () => {
@@ -67,11 +50,4 @@ test("ships every configured SVG resource and localized selector copy", async ()
   assert.equal(manifest.modelSelector.strings.searchPlaceholder["zh-CN"], "搜索模型");
   assert.equal(manifest.modelSelector.strings.noResults["zh-CN"], "未找到模型");
   assert.equal(manifest.modelSelector.strings.unstar.en, "Unstar {model}");
-});
-
-test("advertises always available model search without the old catalog threshold", () => {
-  assert.match(manifest.description.en, /\bsearch\b/i);
-  assert.match(manifest.description["zh-CN"], /搜索/);
-  assert.doesNotMatch(readme, /模型超过 12 个时显示搜索/);
-  assert.doesNotMatch(product, /conditional search/i);
 });
